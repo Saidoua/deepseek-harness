@@ -1,7 +1,7 @@
 {
   "name": "@deepseek-ai/dsh-client-locale-ar",
   "description": "Arabic language pack: the ar language definition and its namespace dictionaries",
-  "version": "0.2.3-alpha.2",
+  "version": "0.2.3-alpha.3",
   "publishConfig": {
     "access": "public"
   },
@@ -23,7 +23,15 @@
       "default": "./lib/client.js"
     },
     "./src/*": "./src/*",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./locale/de.json": "./locale/de.json",
+    "./locale/en.json": "./locale/en.json",
+    "./locale/es.json": "./locale/es.json",
+    "./locale/fr.json": "./locale/fr.json",
+    "./locale/ja.json": "./locale/ja.json",
+    "./locale/pt.json": "./locale/pt.json",
+    "./locale/ru.json": "./locale/ru.json",
+    "./locale/zh.json": "./locale/zh.json"
   },
   "dsh": {
     "client": {
@@ -83,6 +91,14 @@
     "@deepseek-ai/dsh-session-log-export": "workspace:*"
   },
   "files": [
+    "locale/de.json",
+    "locale/en.json",
+    "locale/es.json",
+    "locale/fr.json",
+    "locale/ja.json",
+    "locale/pt.json",
+    "locale/ru.json",
+    "locale/zh.json",
     "lib/index.js",
     "lib/client.js",
     "lib/types/**/*.d.ts",

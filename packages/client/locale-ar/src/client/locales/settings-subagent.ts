@@ -38,4 +38,7 @@ export const ar = {
   subagentModelSelectionRequired: 'اختر نموذجًا واحدًا على الأقل قبل الحفظ.',
   subagentModelSelectionConflict: 'تغيّرت الإعدادات في مكان آخر. تجاهل مسودتك وحاول مجددًا.',
   subagentModelSelectionOff: 'يستخدم الوكلاء الفرعيون الافتراضيات المضبوطة أو يرثون نموذج الوكيل الأم. وتبقى النماذج المحفوظة كما هي.',
+  subagentDefaultModel: 'النموذج الافتراضي للوكيل الفرعي',
+  subagentDefaultModelInherit: 'نفس نموذج الوكيل الأم',
+  subagentDefaultModelHint: 'يُستخدم عندما يبدأ الوكيل وكيلًا فرعيًا دون اختيار نموذج. أما أداة التفويض التي لها نموذج مضبوط خاص بها فتحتفظ بنموذجها.',
 } satisfies Record<SubagentSettingsLocaleKey, string>

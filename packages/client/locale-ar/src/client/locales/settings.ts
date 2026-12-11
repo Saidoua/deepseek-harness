@@ -24,6 +24,7 @@ export const ar = {
   'desktop.channel.title': 'قناة التحديث',
   'desktop.channel.description': 'القناة المستقرة مناسبة للاستخدام اليومي؛ أما قناة التطوير فتتيح تجربة الميزات الجديدة مبكرًا لكنها قد تكون غير مستقرة.',
   'desktop.channel.stable': 'مستقرة',
+  'desktop.channel.develop': 'تطويرية',
   'desktop.channel.nightly': 'تطويرية',
   'desktop.channel.unlock.title': 'التبديل إلى قناة التحديث التطويرية؟',
   'desktop.channel.unlock.description': 'تتضمن إصدارات قناة التطوير تغييرات تجريبية وقد تكون غير مستقرة للاستخدام اليومي. ويمكنك العودة إلى القناة المستقرة من الإعدادات في أي وقت.',

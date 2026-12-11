@@ -6,10 +6,11 @@ import ToolRuntime from '@deepseek-ai/dsh-tools'
 import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
 import type { ToolExecutionResult } from '@deepseek-ai/dsh-tools'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import { createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
 import AgentRegistry, { agentEvents, type Agent } from '@deepseek-ai/dsh-agent'
 import { AgentModel } from '@deepseek-ai/dsh-agent'
 import { unsupportedInbox } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { Session, SessionId, SessionLogOffset, type SessionEvent, type UserMessage } from '@deepseek-ai/dsh-session'
+import { type Session, SessionId, SessionLogOffset, type SessionEvent, type UserMessage } from '@deepseek-ai/dsh-session'
 
 import * as toolState from '../src/index.ts'
 
@@ -23,6 +24,7 @@ const testToolSignal = new AbortController().signal
 
 async function setup(config: toolState.Config = {}): Promise<Context> {
   const ctx = new Context()
+  await ctx.plugin(MemorySessionDataService)
   await ctx.plugin(SystemPrompt)
   await ctx.plugin(ToolRuntime)
   await ctx.plugin(NativeToolRegistry)
@@ -35,8 +37,8 @@ async function setup(config: toolState.Config = {}): Promise<Context> {
   return ctx
 }
 
-function openSession(id = 'state'): { agent: Agent; session: Session } {
-  const session = Session.create(SessionId(id))
+async function openSession(ctx: Context, id = 'state'): Promise<{ agent: Agent; session: Session }> {
+  const session = await createUnpublishedSession(ctx, { id: SessionId(id) })
   session.append('turn/start', { turn: 1 })
   session.append('user/message', createUserMessage({
     content: [{ type: 'text', text: 'turn 1' }],
@@ -112,7 +114,7 @@ describe('dsh-tool-state state_write', () => {
 
   it('merges a patch: strings set, arrays set, null deletes', async () => {
     const ctx = await setup()
-    const { agent, session } = openSession('merge')
+    const { agent, session } = await openSession(ctx, 'merge')
     await callState(ctx, { patch: {
       goal: '  Migrate auth to OAuth2  ',
       files_touched: ['src/auth.ts', 'src/token.ts'],
@@ -136,7 +138,7 @@ describe('dsh-tool-state state_write', () => {
 
   it('writes state null once the last key is deleted', async () => {
     const ctx = await setup()
-    const { agent, session } = openSession('empty')
+    const { agent, session } = await openSession(ctx, 'empty')
     await callState(ctx, { patch: { goal: 'x' } }, agent)
     const result = await callState(ctx, { patch: { goal: null } }, agent)
     expect(result.isError).toBe(false)
@@ -154,7 +156,7 @@ describe('dsh-tool-state state_write', () => {
     { label: 'mixed array value', args: { patch: { files: ['a', 3] } }, fragment: 'must be null, a string' },
   ])('rejects $label without appending', async ({ args, fragment }) => {
     const ctx = await setup()
-    const { agent, session } = openSession('reject')
+    const { agent, session } = await openSession(ctx, 'reject')
     const result = await callState(ctx, args, agent)
     expect(result.isError).toBe(true)
     expect(text(result.content[0])).toContain(fragment)
@@ -163,7 +165,7 @@ describe('dsh-tool-state state_write', () => {
 
   it('rejects a patch whose merged state exceeds the render budget', async () => {
     const ctx = await setup({ maxStateChars: 500 })
-    const { agent, session } = openSession('budget')
+    const { agent, session } = await openSession(ctx, 'budget')
     const ok = await callState(ctx, { patch: { goal: 'x'.repeat(100) } }, agent)
     expect(ok.isError).toBe(false)
     const over = await callState(ctx, { patch: { files: Array.from({ length: 10 }, (_, i) => `file-${String(i)}-${'y'.repeat(40)}`) } }, agent)
@@ -180,11 +182,12 @@ describe('dsh-tool-state state_write', () => {
   })
 
   it('round-trips a seeded replay identically (last-write-wins fold)', async () => {
-    const session = Session.create(SessionId('replay'))
+    const ctx = await setup()
+    const session = await createUnpublishedSession(ctx, { id: SessionId('replay') })
     session.append('turn/start', { turn: 1 })
     session.append('state/write', { state: { goal: 'first' } })
     session.append('state/write', { state: { goal: 'second', files: ['a'] } })
-    const replay = Session.create(SessionId('replay-2'), session.snapshotEvents())
+    const replay = await createUnpublishedSession(ctx, { id: SessionId('replay-2'), seed: session.snapshotEvents() })
     expect(replay.snapshotEvents(SessionLogOffset(0), session.seq)).toEqual(session.snapshotEvents())
   })
 })
@@ -192,7 +195,7 @@ describe('dsh-tool-state state_write', () => {
 describe('dsh-tool-state step-boundary injection', () => {
   it('publishes the state sorted by key on the next step', async () => {
     const ctx = await setup()
-    const { agent, session } = openSession('inject-first')
+    const { agent, session } = await openSession(ctx, 'inject-first')
     await callState(ctx, { patch: {
       goal: 'Migrate auth',
       files_touched: ['src/auth.ts'],
@@ -216,7 +219,7 @@ describe('dsh-tool-state step-boundary injection', () => {
 
   it('does not duplicate when the state is unchanged', async () => {
     const ctx = await setup()
-    const { agent } = openSession('inject-stable')
+    const { agent } = await openSession(ctx, 'inject-stable')
     await callState(ctx, { patch: { goal: 'stable' } }, agent)
     await fireStep(ctx, agent)
     const again = await fireStep(ctx, agent, 1, 2)
@@ -225,7 +228,7 @@ describe('dsh-tool-state step-boundary injection', () => {
 
   it('replaces the snapshot in place when the state changes (no accumulation)', async () => {
     const ctx = await setup()
-    const { agent, session } = openSession('inject-replace')
+    const { agent, session } = await openSession(ctx, 'inject-replace')
     await callState(ctx, { patch: { goal: 'v1', step: 'one' } }, agent)
     await fireStep(ctx, agent)
     await callState(ctx, { patch: { step: 'two' } }, agent)
@@ -245,7 +248,7 @@ describe('dsh-tool-state step-boundary injection', () => {
 
   it('republishes verbatim after compaction-style shadowing, three rounds in a row', async () => {
     const ctx = await setup()
-    const { agent, session } = openSession('inject-shadow')
+    const { agent, session } = await openSession(ctx, 'inject-shadow')
     await callState(ctx, { patch: { goal: 'Ship the release', blockers: 'waiting on review' } }, agent)
     await fireStep(ctx, agent)
     const first = publications(session).at(-1)!
@@ -271,7 +274,7 @@ describe('dsh-tool-state step-boundary injection', () => {
 
   it('publishes a cleared tombstone once the state is emptied', async () => {
     const ctx = await setup()
-    const { agent, session } = openSession('inject-clear')
+    const { agent, session } = await openSession(ctx, 'inject-clear')
     await callState(ctx, { patch: { goal: 'temporary' } }, agent)
     await fireStep(ctx, agent)
 
@@ -288,7 +291,7 @@ describe('dsh-tool-state step-boundary injection', () => {
 
   it('injects nothing before the first write', async () => {
     const ctx = await setup()
-    const { agent } = openSession('inject-empty')
+    const { agent } = await openSession(ctx, 'inject-empty')
     const injected = await fireStep(ctx, agent)
     expect(injected).toHaveLength(0)
   })

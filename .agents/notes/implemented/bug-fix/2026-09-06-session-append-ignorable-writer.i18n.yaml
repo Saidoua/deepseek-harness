@@ -12,11 +12,14 @@
   en: 94851aa8252731eb
   zh: 869479ad3d710db6
 /agent-note-session-append-writes-the-ignorable-marker/testing:
-  en: de515ce95549c5f5
-  zh: ae9e5ed11639b21c
+  en: e751b4b1f59c5680
+  zh: 3e39415324338f5d
 /agent-note-session-append-writes-the-ignorable-marker/alternatives-considered:
   en: 400e00c2d7d04afa
   zh: 72a2f8bc517e9edd
 /agent-note-session-append-writes-the-ignorable-marker/consequences:
   en: 83bbeeb9c6c86f44
   zh: a493405eca552cd2
+/agent-note-session-append-writes-the-ignorable-marker/retired-2026-12-07:
+  en: 77241a9960703407
+  zh: 92f2048282755bab

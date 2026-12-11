@@ -237,20 +237,27 @@ function proposedStateMessage(
 }
 
 function renderStateMessage(state: TaskState, update: boolean): UserMessage {
-  const body = Object.keys(state).length === 0
-    ? ['The working state is now empty. Earlier task-state snapshots no longer apply.']
-    : [
+  const empty = Object.keys(state).length === 0
+  let head: readonly string[]
+  if (empty) {
+    head = ['The working state is now empty. Earlier task-state snapshots no longer apply.']
+  } else {
+    head = [
       update
         ? 'The working state changed. This snapshot replaces every earlier task-state snapshot in this session:'
         : 'Current working state for this session, maintained with state_write and surviving context compaction:',
-      '',
-      '<task_state>',
-      renderState(state),
-      '</task_state>',
-      '',
-      'Treat this as the authoritative record of the task\'s durable facts. Update it with state_write whenever '
-        + 'it materially changes (a string sets a key, null deletes a key); it replaces this snapshot rather than growing it.',
     ]
+  }
+  const body = empty ? head : [
+    ...head,
+    '',
+    '<task_state>',
+    renderState(state),
+    '</task_state>',
+    '',
+    'Treat this as the authoritative record of the task\'s durable facts. Update it with state_write whenever '
+        + 'it materially changes (a string sets a key, null deletes a key); it replaces this snapshot rather than growing it.',
+  ]
   return createUserMessage({
     content: [{
       type: 'text',

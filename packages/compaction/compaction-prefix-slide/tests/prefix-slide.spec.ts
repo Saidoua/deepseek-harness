@@ -3,7 +3,9 @@ import { Context } from '@deepseek-ai/cordis'
 import LlmRuntime, { createUserMessage, LlmAdapter, MessageId, type LlmResolvedModelInfo } from '@deepseek-ai/dsh-llm'
 import { SessionProjectionRegistry } from '@deepseek-ai/dsh-session-projection'
 import { TokenMeter } from '@deepseek-ai/dsh-token-meter'
-import { Session, SessionId, SessionStore } from '@deepseek-ai/dsh-session'
+import { type Session, SessionId } from '@deepseek-ai/dsh-session'
+import SessionStore from '@deepseek-ai/dsh-session-store'
+import { createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
 import type { Agent } from '@deepseek-ai/dsh-agent'
 
 import { PrefixSlideCompactionEngine, prefixSlideMarker } from '../src/index.ts'
@@ -30,8 +32,9 @@ class ContextAdapter extends LlmAdapter {
   }
 }
 
-function createContext(contextWindow = 4_000): Context {
+async function createContext(contextWindow = 4_000): Promise<Context> {
   const ctx = new Context()
+  await ctx.plugin(MemorySessionDataService)
   void new LlmRuntime(ctx)
   void new SessionStore(ctx)
   new SessionProjectionRegistry(ctx)
@@ -52,8 +55,8 @@ function agent(session: Session): Agent {
   } satisfies Partial<Agent> as Agent
 }
 
-function conversation(turns = 3, text = 'fixture '.repeat(100)): Session {
-  const session = Session.create(SessionId(`prefix-slide-${turns}`))
+async function conversation(ctx: Context, turns = 3, text = 'fixture '.repeat(100)): Promise<Session> {
+  const session = await createUnpublishedSession(ctx, { id: SessionId(`prefix-slide-${turns}`) })
   for (let turn = 1; turn <= turns; turn += 1) {
     session.append('turn/start', { turn })
     session.append('user/message', createUserMessage({
@@ -89,7 +92,7 @@ function conversation(turns = 3, text = 'fixture '.repeat(100)): Session {
 
 describe('dsh-compaction-prefix-slide', () => {
   it('compacts pressure without any LLM stream call, evicting the middle behind the marker', async () => {
-    const ctx = createContext(4_000)
+    const ctx = await createContext(4_000)
     const streamSpy = vi.spyOn(ctx.llm, 'stream')
     const compact = new PrefixSlideCompactionEngine(ctx, {
       auto: false,
@@ -98,7 +101,7 @@ describe('dsh-compaction-prefix-slide', () => {
       thresholdRatio: 0.5,
       retainTokens: 120,
     })
-    const session = conversation(3, 'fixture '.repeat(300))
+    const session = await conversation(ctx, 3, 'fixture '.repeat(300))
 
     const result = await compact.compactIfNeeded(agent(session), 'pressure', SIGNAL)
     expect(result).not.toBeNull()
@@ -118,7 +121,7 @@ describe('dsh-compaction-prefix-slide', () => {
   })
 
   it('keeps the seed user turn and the retained tail verbatim', async () => {
-    const ctx = createContext(4_000)
+    const ctx = await createContext(4_000)
     const compact = new PrefixSlideCompactionEngine(ctx, {
       auto: false,
       headroomTokens: 0,
@@ -126,7 +129,7 @@ describe('dsh-compaction-prefix-slide', () => {
       thresholdRatio: 0.5,
       retainTokens: 200,
     })
-    const session = conversation(3, 'fixture '.repeat(300))
+    const session = await conversation(ctx, 3, 'fixture '.repeat(300))
     const seedText = 'user 1'
 
     await compact.compactIfNeeded(agent(session), 'pressure', SIGNAL)
@@ -145,7 +148,7 @@ describe('dsh-compaction-prefix-slide', () => {
   })
 
   it('serves manual /compact through the same marker path', async () => {
-    const ctx = createContext(4_000)
+    const ctx = await createContext(4_000)
     const compact = new PrefixSlideCompactionEngine(ctx, {
       auto: false,
       headroomTokens: 0,
@@ -153,7 +156,7 @@ describe('dsh-compaction-prefix-slide', () => {
       thresholdRatio: 0.9,
       retainTokens: 50,
     })
-    const session = conversation(2, 'fixture '.repeat(300))
+    const session = await conversation(ctx, 2, 'fixture '.repeat(300))
     // Close the trailing open turn for the manual idle path.
     session.append('turn/end', { turn: 3, reason: { kind: 'completed' } })
 

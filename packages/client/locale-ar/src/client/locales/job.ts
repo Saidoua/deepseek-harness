@@ -4,7 +4,6 @@ import type { JobKey } from '@deepseek-ai/dsh-client-ui-jobs/src/client/locales.
 /** Arabic dictionary, checked complete against the `job` key set. */
 export const ar = {
   'list.aria': 'المهام الخلفية',
-  'indicator.running': 'المهام الخلفية قيد التشغيل: {count}',
   'section.settledCount': 'منتهية: {count}',
   'section.clear': 'مسح',
   // Count-neutral: the runtime interpolates a Western digit without plural

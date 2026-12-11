@@ -10,7 +10,8 @@ import { Context, FiberState } from '@deepseek-ai/cordis'
 import Loader from '@deepseek-ai/cordis-plugin-loader'
 import Include from '@deepseek-ai/cordis-plugin-include'
 import { ToolCallId } from '@deepseek-ai/dsh-llm'
-import { Session, SessionId } from '@deepseek-ai/dsh-session'
+import { type Session, SessionId } from '@deepseek-ai/dsh-session'
+import { createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
 import AgentRegistry from '@deepseek-ai/dsh-agent'
 import { AgentModel } from '@deepseek-ai/dsh-agent'
 import { unsupportedInbox } from '@deepseek-ai/dsh-agent-loop-testkit'
@@ -31,10 +32,10 @@ afterEach(async () => {
   root = undefined
 })
 
-function agent(ctx: Context): Agent {
+async function agent(ctx: Context): Promise<Agent> {
   const scope = ctx.plugin(() => {})
   const id = SessionId('state-loader-agent')
-  const session = Session.create(id)
+  const session: Session = await createUnpublishedSession(ctx, { id })
   const value: Agent = {
     id, options: {}, session, model: new AgentModel(() => ({ lastUsed: null, pending: null }), session, {}), inbox: unsupportedInbox(),
     status: 'idle', ctx: scope.ctx,
@@ -67,6 +68,7 @@ async function boot(configLines: readonly string[]): Promise<Context> {
 
   const ctx = new Context()
   context = ctx
+  await ctx.plugin(MemorySessionDataService)
   ctx.baseUrl = pathToFileURL(root).href + '/'
   await ctx.plugin(Loader)
   ctx.loader.builtins.include = Include
@@ -95,7 +97,7 @@ async function boot(configLines: readonly string[]): Promise<Context> {
 describe('tool-state real Loader composition through cordis.yml', () => {
   it('boots with defaults and state_write lands end to end', async () => {
     const ctx = await boot([])
-    const owner = agent(ctx)
+    const owner = await agent(ctx)
     const batch = await ctx.tools.execute({
       signal: new AbortController().signal,
       calls: [{ type: 'tool-call', id: ToolCallId('loader-ok'), name: 'state_write', arguments: JSON.stringify({ patch: { goal: 'ship' } }) }],
@@ -108,7 +110,7 @@ describe('tool-state real Loader composition through cordis.yml', () => {
 
   it('maxStateChars from the YAML row is enforced at write time', async () => {
     const ctx = await boot(['    maxStateChars: 16'])
-    const owner = agent(ctx)
+    const owner = await agent(ctx)
     const batch = await ctx.tools.execute({
       signal: new AbortController().signal,
       calls: [{ type: 'tool-call', id: ToolCallId('loader-budget'), name: 'state_write', arguments: JSON.stringify({ patch: { goal: 'a goal far too long for a 16 char budget' } }) }],

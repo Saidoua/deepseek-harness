@@ -20,7 +20,6 @@ export const ar = {
   'category.other': 'أخرى',
   'toast.recorded': 'شكرًا على ملاحظاتك',
   'error.conflict': 'تغيّر هذا التقييم في مكان آخر؛ المعروض هو أحدث حالة',
-  'error.load': 'تعذّر تحميل التقييم',
   'error.generic': 'تعذّر حفظ التقييم',
   'error.noteTooLarge': 'الوصف طويل جدًا؛ اختصره ثم أعد الإرسال',
 } satisfies Record<MessageFeedbackKey, string>

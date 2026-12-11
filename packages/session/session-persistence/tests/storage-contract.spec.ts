@@ -4,7 +4,8 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { SESSION_FORMAT_VERSION, Session, type SessionId } from '@deepseek-ai/dsh-session'
+import { SESSION_FORMAT_VERSION, type SessionId } from '@deepseek-ai/dsh-session'
+import { appendPluginRecord } from '@deepseek-ai/dsh-session-store'
 import type { SessionEvent, SessionEventType } from '@deepseek-ai/dsh-session'
 import {
   SessionAlreadyExistsError,
@@ -25,6 +26,15 @@ import {
 import type { SessionLocation } from '../src/index.ts'
 import { meta } from './contract.ts'
 import { brandString } from '@deepseek-ai/dsh-brand'
+
+// The writer test's record type, declaration-merged like a real plugin's.
+declare module '@deepseek-ai/dsh-session/types' {
+  interface PluginRecordMap {
+    'plugin:foreign/telemetry': { note: string }
+  }
+}
+import { Context } from '@deepseek-ai/cordis'
+import { createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
 
 const LOCATION: SessionLocation = { kind: 'jsonl', path: '/store/session.jsonl' }
 
@@ -147,23 +157,25 @@ describe('validateStoredEvents', () => {
     expect(events[0]).toMatchObject({ type: 'foreign/telemetry', ignorable: true })
   })
 
-  it('accepts a log whose unknown event Session.append marked ignorable', () => {
-    // The writer half of the same contract: a plugin declaration-merges its own
-    // type, so this build's KNOWN_SESSION_EVENT_TYPES does not carry it. Without
-    // the marker the whole log is refused, which is what makes an unmarked
-    // plugin event cost the session rather than the event.
-    const session = Session.create(brandString<SessionId>('plugin-writer'))
-    const pluginType = 'foreign/telemetry' as SessionEventType
-    session.append(pluginType, { note: 'informational' } as never, { ignorable: true })
+  it('accepts a log whose unknown event was appended as a plugin record', async () => {
+    const ctx = new Context()
+    await ctx.plugin(MemorySessionDataService)
+    // The writer half of the same contract: `appendPluginRecord` declaration-merges
+    // the plugin's own record type and marks the event ignorable. A raw append of
+    // an unknown type carries no marker, and the whole log is then refused — which
+    // is what makes an unmarked plugin event cost the session rather than the event.
+    const session = await createUnpublishedSession(ctx, { id: brandString<SessionId>('plugin-writer') })
+    appendPluginRecord(session, 'plugin:foreign/telemetry', { note: 'informational' })
+    void (undefined as SessionEventType | undefined)
     // validateStoredEvents adopts in place, so a backend owns its decoded array;
     // snapshotEvents() hands out a frozen one.
     const marked = [...session.snapshotEvents()] as SessionEvent[]
 
     expect(validateStoredEvents(meta('plugin-writer'), marked)).toBe(marked)
-    expect(marked[0]).toMatchObject({ type: 'foreign/telemetry', ignorable: true })
+    expect(marked[0]).toMatchObject({ type: 'plugin:foreign/telemetry', ignorable: true })
 
-    const unmarked = Session.create(brandString<SessionId>('plugin-writer'))
-    unmarked.append(pluginType, { note: 'informational' } as never)
+    const unmarked = await createUnpublishedSession(ctx, { id: brandString<SessionId>('plugin-writer-unmarked') })
+    unmarked.append('foreign/telemetry' as SessionEventType, { note: 'informational' } as never)
     expect(() => validateStoredEvents(meta('plugin-writer'), [...unmarked.snapshotEvents()] as SessionEvent[]))
       .toThrow(SessionFormatUnsupportedError)
   })

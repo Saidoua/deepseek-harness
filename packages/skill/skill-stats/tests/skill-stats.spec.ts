@@ -1,7 +1,8 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
 import { createUserMessage, MessageId, ToolCallId } from '@deepseek-ai/dsh-llm'
-import { Session, SessionId } from '@deepseek-ai/dsh-session'
+import { type Session, SessionId } from '@deepseek-ai/dsh-session'
+import { createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 
 import * as skillStats from '../src/index.ts'
@@ -55,9 +56,20 @@ function appendGesture(session: Session, name: string): void {
 }
 
 describe('dsh-skill-stats projection', () => {
+  let fixtureCtx!: Context
+
+  beforeEach(async () => {
+    fixtureCtx = new Context()
+    await fixtureCtx.plugin(MemorySessionDataService)
+  })
+
+  afterEach(async () => {
+    await fixtureCtx.fiber.dispose()
+  })
+
   it('pairs a skill tool/call with its result and counts one tool invocation', async () => {
     await setup()
-    const session = Session.create(SessionId('s1'))
+    const session = await createUnpublishedSession(fixtureCtx, { id: SessionId('s1') })
     appendSkillToolCall(session, 'c1', 'pdf-report')
 
     const state = statsOf(session)
@@ -67,7 +79,7 @@ describe('dsh-skill-stats projection', () => {
 
   it('counts an errored skill load as an error', async () => {
     await setup()
-    const session = Session.create(SessionId('s2'))
+    const session = await createUnpublishedSession(fixtureCtx, { id: SessionId('s2') })
     appendSkillToolCall(session, 'c2', 'missing-skill', { error: true })
 
     expect(statsOf(session)?.skills['missing-skill']).toMatchObject({ invocations: 1, errors: 1 })
@@ -75,7 +87,7 @@ describe('dsh-skill-stats projection', () => {
 
   it('attributes a malformed-arguments call to the unknown bucket', async () => {
     await setup()
-    const session = Session.create(SessionId('s3'))
+    const session = await createUnpublishedSession(fixtureCtx, { id: SessionId('s3') })
     session.append('tool/call', { turn: 1, step: 1, callId: ToolCallId('c3'), name: 'skill', arguments: 'not-json' })
     session.append('tool/result', {
       turn: 1, step: 1,
@@ -91,7 +103,7 @@ describe('dsh-skill-stats projection', () => {
 
   it('ignores non-skill tool calls entirely', async () => {
     await setup()
-    const session = Session.create(SessionId('s4'))
+    const session = await createUnpublishedSession(fixtureCtx, { id: SessionId('s4') })
     appendSkillToolCall(session, 'c4', 'whatever', { name: 'bash' })
 
     const state = statsOf(session)
@@ -101,7 +113,7 @@ describe('dsh-skill-stats projection', () => {
 
   it('counts a /name gesture invocation without a tool pairing', async () => {
     await setup()
-    const session = Session.create(SessionId('s5'))
+    const session = await createUnpublishedSession(fixtureCtx, { id: SessionId('s5') })
     appendGesture(session, 'deploy-docs')
 
     const state = statsOf(session)
@@ -111,7 +123,7 @@ describe('dsh-skill-stats projection', () => {
 
   it('aggregates repeated invocations with latest-wins lastSeq/lastTime/lastVia', async () => {
     await setup()
-    const session = Session.create(SessionId('s6'))
+    const session = await createUnpublishedSession(fixtureCtx, { id: SessionId('s6') })
     appendGesture(session, 'deploy-docs')
     appendSkillToolCall(session, 'c6', 'deploy-docs')
 
@@ -122,7 +134,7 @@ describe('dsh-skill-stats projection', () => {
 
   it('exposes a wire view of per-skill rows sorted by invocations, without pending state', async () => {
     const ctx = await setup()
-    const session = Session.create(SessionId('s7'))
+    const session = await createUnpublishedSession(fixtureCtx, { id: SessionId('s7') })
     appendSkillToolCall(session, 'c7', 'b-skill')
     appendGesture(session, 'a-skill')
     appendGesture(session, 'a-skill')

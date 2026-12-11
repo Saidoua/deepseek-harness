@@ -20,7 +20,7 @@ Validation stays where it already was. `append` is a typed same-process boundary
 
 ## Testing
 
-`packages/core/session/tests/session.spec.ts` covers the marked and unmarked envelopes, the durable snapshot, and the compiler rejecting each intent on the other event class. `packages/session/session-persistence/tests/storage-contract.spec.ts` closes the writer-to-reader loop that the defect lived in: a plugin-typed event appended with the marker survives `validateStoredEvents`, and the same event without it refuses the log.
+`packages/core/session-store/tests/session.spec.ts` covers the marked and unmarked envelopes, the durable snapshot, and the compiler rejecting each intent on the other event class. `packages/session/session-persistence/tests/storage-contract.spec.ts` closes the writer-to-reader loop that the defect lived in: a plugin-typed event appended with the marker survives `validateStoredEvents`, and the same event without it refuses the log.
 
 ## Alternatives considered
 
@@ -35,3 +35,7 @@ Validation stays where it already was. `append` is a typed same-process boundary
 An out-of-repository plugin can write its own informational session events without costing the user the session, which is what the retention decision promised and could not deliver. The [session log version mechanism](../architecture/2026-08-10-session-log-version-mechanism.md) keeps owning the default-required rule: absent still means required, and this only gives a writer the way to say otherwise.
 
 First-party events remain unmarked. A first-party type is in `KNOWN_SESSION_EVENT_TYPES` by construction, so the marker would never be consulted; the option exists for vocabularies this build cannot know.
+
+## Retired 2026-12-07
+
+Upstream removed `LogIntent` entirely when it split `core/session` into `core/session` (interfaces) and `core/session-store` (classes): log-typed appends take no options, and unknown-type events are written as plugin records through `appendPluginRecord(session, 'plugin:<pkg>/<name>', data)` from `@deepseek-ai/dsh-session-store`, which marks them ignorable by construction. The fork dropped its writer and this note's tests with it; the storage-contract counterpart now covers the plugin-record form.

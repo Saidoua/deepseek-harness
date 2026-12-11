@@ -4,7 +4,6 @@ import type { SubagentKey } from '@deepseek-ai/dsh-client-ui-subagent/src/client
 /** Arabic dictionary, checked complete against the `subagent` key set. */
 export const ar = {
   'section.title': 'الوكلاء الفرعيون',
-  'indicator.running': 'الوكلاء الفرعيون قيد التشغيل: {count}',
   'progress.completed': '{count} مكتمل',
   'progress.active': '{count} قيد التشغيل',
   'progress.inactive': '{count} لا يعمل',

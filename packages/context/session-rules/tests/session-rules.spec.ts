@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
 import { createUserMessage, ToolCallId, type ContextFormed } from '@deepseek-ai/dsh-llm'
-import { Session, SessionId, SessionLogOffset, type SessionEvent, type UserMessage } from '@deepseek-ai/dsh-session'
+import { type Session, SessionId, SessionLogOffset, type SessionEvent, type UserMessage } from '@deepseek-ai/dsh-session'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
 import ToolRuntime from '@deepseek-ai/dsh-tools'
 import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
 import CommandRuntime from '@deepseek-ai/dsh-commands'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import { createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
 import AgentRegistry, { agentEvents, type Agent } from '@deepseek-ai/dsh-agent'
 import { AgentModel } from '@deepseek-ai/dsh-agent'
 import { unsupportedInbox } from '@deepseek-ai/dsh-agent-loop-testkit'
@@ -23,6 +24,7 @@ const testToolSignal = new AbortController().signal
 
 async function setup(config: sessionRules.Config = {}): Promise<Context> {
   const ctx = new Context()
+  await ctx.plugin(MemorySessionDataService)
   await ctx.plugin(SystemPrompt)
   await ctx.plugin(ToolRuntime)
   await ctx.plugin(NativeToolRegistry)
@@ -56,8 +58,8 @@ function sessionAgent(session: Session, id = 'session-rules-agent'): Agent {
   return agent
 }
 
-function openSession(id = 'rules'): { agent: Agent; session: Session } {
-  const session = Session.create(SessionId(id))
+async function openSession(ctx: Context, id = 'rules'): Promise<{ agent: Agent; session: Session }> {
+  const session = await createUnpublishedSession(ctx, { id: SessionId(id) })
   session.append('turn/start', { turn: 1 })
   session.append('user/message', createUserMessage({
     content: [{ type: 'text', text: 'turn 1' }],
@@ -104,7 +106,7 @@ async function runCommand(
 describe('dsh-session-rules /rule command', () => {
   it('pins a rule durably and reports the position', async () => {
     const ctx = await setup()
-    const { agent, session } = openSession('cmd-pin')
+    const { agent, session } = await openSession(ctx, 'cmd-pin')
     const result = await runCommand(ctx, agent, '/rule Never push directly to main.')
     expect(result?.kind).toBe('success')
     expect(result?.text).toContain('Pinned 1/20: Never push directly to main.')
@@ -119,7 +121,7 @@ describe('dsh-session-rules /rule command', () => {
 
   it('lists pinned rules numbered by pin order', async () => {
     const ctx = await setup()
-    const { agent } = openSession('cmd-list')
+    const { agent } = await openSession(ctx, 'cmd-list')
     await runCommand(ctx, agent, '/rule first rule')
     await runCommand(ctx, agent, '/rule second rule')
     const result = await runCommand(ctx, agent, '/rule list')
@@ -129,7 +131,7 @@ describe('dsh-session-rules /rule command', () => {
 
   it('removes a rule by position with a durable rule/unpin event', async () => {
     const ctx = await setup()
-    const { agent, session } = openSession('cmd-remove')
+    const { agent, session } = await openSession(ctx, 'cmd-remove')
     await runCommand(ctx, agent, '/rule keep me')
     // Starts with "remove" yet is not the removal form: it pins.
     await runCommand(ctx, agent, '/rule remove me too')
@@ -145,14 +147,14 @@ describe('dsh-session-rules /rule command', () => {
 
   it('rejects an out-of-range removal and an empty invocation with usage', async () => {
     const ctx = await setup()
-    const { agent } = openSession('cmd-usage')
+    const { agent } = await openSession(ctx, 'cmd-usage')
     expect((await runCommand(ctx, agent, '/rule'))?.kind).toBe('error')
     expect((await runCommand(ctx, agent, '/rule remove 3'))?.kind).toBe('error')
   })
 
   it('rejects an oversized rule text instead of truncating it', async () => {
     const ctx = await setup({ maxRuleChars: 32 })
-    const { agent, session } = openSession('cmd-size')
+    const { agent, session } = await openSession(ctx, 'cmd-size')
     const result = await runCommand(ctx, agent, `/rule ${'x'.repeat(40)}`)
     expect(result?.kind).toBe('error')
     expect(result?.text).toContain('at most 32 characters')
@@ -161,7 +163,7 @@ describe('dsh-session-rules /rule command', () => {
 
   it('rejects a pin beyond maxRules and treats a duplicate pin as a no-op', async () => {
     const ctx = await setup({ maxRules: 2 })
-    const { agent, session } = openSession('cmd-max')
+    const { agent, session } = await openSession(ctx, 'cmd-max')
     await runCommand(ctx, agent, '/rule one')
     await runCommand(ctx, agent, '/rule two')
     const third = await runCommand(ctx, agent, '/rule three')
@@ -187,7 +189,7 @@ describe('dsh-session-rules rule_pin tool', () => {
 
   it('pins with model origin and returns the current list', async () => {
     const ctx = await setup()
-    const { agent, session } = openSession('tool-pin')
+    const { agent, session } = await openSession(ctx, 'tool-pin')
     const batch = await callPin(ctx, { text: '  Use conventional commits.  ' }, agent)
     const result = batch.results[0]!.result
     expect(result.isError).toBe(false)
@@ -208,8 +210,9 @@ describe('dsh-session-rules rule_pin tool', () => {
 })
 
 describe('dsh-session-rules projection fold', () => {
-  it('deduplicates pins by text and removes by text', () => {
-    const session = Session.create(SessionId('fold'))
+  it('deduplicates pins by text and removes by text', async () => {
+    const ctx = await setup()
+    const session = await createUnpublishedSession(ctx, { id: SessionId('fold') })
     session.append('rule/pin', { text: 'a', origin: 'user' })
     session.append('rule/pin', { text: 'a', origin: 'model' })
     session.append('rule/pin', { text: 'b', origin: 'user' })
@@ -220,7 +223,7 @@ describe('dsh-session-rules projection fold', () => {
     expect(pins).toHaveLength(3) // every event stays durable, duplicates included
     // Replay-stability: identical event sequences replay equal (the replay
     // adds only its terminal session/end-seed marker, outside the range).
-    const replay = Session.create(SessionId('fold-replay'), session.snapshotEvents())
+    const replay = await createUnpublishedSession(ctx, { id: SessionId('fold-replay'), seed: session.snapshotEvents() })
     expect(replay.snapshotEvents(SessionLogOffset(0), session.seq)).toEqual(session.snapshotEvents())
   })
 })
@@ -228,7 +231,7 @@ describe('dsh-session-rules projection fold', () => {
 describe('dsh-session-rules step-boundary injection', () => {
   it('publishes the pinned rules verbatim on the next step', async () => {
     const ctx = await setup()
-    const { agent, session } = openSession('inject-first')
+    const { agent, session } = await openSession(ctx, 'inject-first')
     await runCommand(ctx, agent, '/rule Never push directly to main.')
 
     const injected = await fireStep(ctx, agent)
@@ -244,7 +247,7 @@ describe('dsh-session-rules step-boundary injection', () => {
 
   it('does not duplicate when nothing changed', async () => {
     const ctx = await setup()
-    const { agent, session } = openSession('inject-stable')
+    const { agent, session } = await openSession(ctx, 'inject-stable')
     await runCommand(ctx, agent, '/rule stable rule')
     await fireStep(ctx, agent)
     const visibleBefore = session.deriveMessages().length
@@ -256,7 +259,7 @@ describe('dsh-session-rules step-boundary injection', () => {
 
   it('republishes verbatim after compaction-style shadowing, five rounds in a row', async () => {
     const ctx = await setup()
-    const { agent, session } = openSession('inject-shadow')
+    const { agent, session } = await openSession(ctx, 'inject-shadow')
     await runCommand(ctx, agent, '/rule Safety rules survive compaction.')
     await fireStep(ctx, agent)
     const first = publications(session).at(-1)!
@@ -286,7 +289,7 @@ describe('dsh-session-rules step-boundary injection', () => {
 
   it('publishes a replacement when the list changes, in place of the proposed copy', async () => {
     const ctx = await setup()
-    const { agent, session } = openSession('inject-change')
+    const { agent, session } = await openSession(ctx, 'inject-change')
     await runCommand(ctx, agent, '/rule first')
     await fireStep(ctx, agent)
 
@@ -300,7 +303,7 @@ describe('dsh-session-rules step-boundary injection', () => {
 
   it('publishes a cleared tombstone when the last rule is removed', async () => {
     const ctx = await setup()
-    const { agent, session } = openSession('inject-clear')
+    const { agent, session } = await openSession(ctx, 'inject-clear')
     await runCommand(ctx, agent, '/rule temporary')
     await fireStep(ctx, agent)
 
@@ -318,7 +321,7 @@ describe('dsh-session-rules step-boundary injection', () => {
 
   it('injects nothing before the first pin', async () => {
     const ctx = await setup()
-    const { agent } = openSession('inject-empty')
+    const { agent } = await openSession(ctx, 'inject-empty')
     const injected = await fireStep(ctx, agent)
     expect(injected).toHaveLength(0)
   })

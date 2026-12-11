@@ -120,7 +120,7 @@
       "path": "../ui-trajectory/tsconfig.client.json"
     },
     {
-      "path": "../ui-user-questions"
+      "path": "../ui-user-questions/tsconfig.client.json"
     },
     {
       "path": "../ui-workflow-run"

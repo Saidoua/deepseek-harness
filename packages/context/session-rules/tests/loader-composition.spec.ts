@@ -9,7 +9,8 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { Context, FiberState } from '@deepseek-ai/cordis'
 import Loader from '@deepseek-ai/cordis-plugin-loader'
 import Include from '@deepseek-ai/cordis-plugin-include'
-import { Session, SessionId } from '@deepseek-ai/dsh-session'
+import { type Session, SessionId } from '@deepseek-ai/dsh-session'
+import { createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
 import AgentRegistry from '@deepseek-ai/dsh-agent'
 import { AgentModel } from '@deepseek-ai/dsh-agent'
 import { unsupportedInbox } from '@deepseek-ai/dsh-agent-loop-testkit'
@@ -30,10 +31,10 @@ afterEach(async () => {
   root = undefined
 })
 
-function agent(ctx: Context): Agent {
+async function agent(ctx: Context): Promise<Agent> {
   const scope = ctx.plugin(() => {})
   const id = SessionId('rules-loader-agent')
-  const session = Session.create(id)
+  const session: Session = await createUnpublishedSession(ctx, { id })
   const value: Agent = {
     id, options: {}, session, model: new AgentModel(() => ({ lastUsed: null, pending: null }), session, {}), inbox: unsupportedInbox(),
     status: 'idle', ctx: scope.ctx,
@@ -66,6 +67,7 @@ async function boot(configLines: readonly string[]): Promise<Context> {
 
   const ctx = new Context()
   context = ctx
+  await ctx.plugin(MemorySessionDataService)
   ctx.baseUrl = pathToFileURL(root).href + '/'
   await ctx.plugin(Loader)
   ctx.loader.builtins.include = Include
@@ -94,7 +96,7 @@ async function boot(configLines: readonly string[]): Promise<Context> {
 describe('session-rules real Loader composition through cordis.yml', () => {
   it('boots with defaults: /rule pins and the bound applies', async () => {
     const ctx = await boot([])
-    const owner = agent(ctx)
+    const owner = await agent(ctx)
     const execution = await ctx.commands.execute(owner, '/rule first rule', [], new AbortController().signal)
     expect(execution?.result.kind).toBe('success')
     expect(owner.session.snapshotEvents().findLast(event => event.type === 'rule/pin')?.type === 'rule/pin'
@@ -103,7 +105,7 @@ describe('session-rules real Loader composition through cordis.yml', () => {
 
   it('maxRules: 1 from the YAML row is enforced at pin time', async () => {
     const ctx = await boot(['    maxRules: 1'])
-    const owner = agent(ctx)
+    const owner = await agent(ctx)
     const first = await ctx.commands.execute(owner, '/rule one', [], new AbortController().signal)
     expect(first?.result.kind).toBe('success')
     const second = await ctx.commands.execute(owner, '/rule two', [], new AbortController().signal)
@@ -115,7 +117,7 @@ describe('session-rules real Loader composition through cordis.yml', () => {
     const ctx = await boot(['    maxRules: "many"'])
     const entry = [...ctx.loader.entries()].find(candidate => candidate.options.name === '@deepseek-ai/dsh-session-rules')
     expect(entry?.fiber?.state).toBe(FiberState.FAILED)
-    const owner = agent(ctx)
+    const owner = await agent(ctx)
     const execution = await ctx.commands.execute(owner, '/rule first rule', [], new AbortController().signal)
     expect(execution?.result.kind).not.toBe('success')
   }, 30_000)

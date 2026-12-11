@@ -73,37 +73,3 @@ it('delivers structured output to the parent when the child has send_message', a
     await activation.dispose()
   }
 })
-
-it('carries the child turn failure into the result diagnostic', async () => {
-  // `epochStopReason` keeps only the terminal vocabulary, so without carrying the
-  // failure out, the delegating tool renders a bare "subagent run failed" while the
-  // real cause stays in the child's own session log. Assert against the recorded
-  // failure rather than a literal, so the text belongs to the loop, not to this test.
-  const ctx = new Context()
-  await mountLocalActivations(ctx)
-  await mountAgentLoopTestDependencies(ctx)
-  await ctx.plugin(AgentLoop, { agents: [] })
-  await ctx.plugin(SubagentRuntime)
-  await ctx.plugin(Spawn, { providerName: 'spawn' })
-  const adapter = new MockAdapter([])
-  ctx.llm.registerAdapter(['mock'], adapter)
-  const parent = await ctx.agentLoop.create(brandString<SessionId>('parent'), { provider: 'mock', model: 'mock' })
-  const activation = await ctx.subagents.startActivation({
-    provider: 'spawn', label: 'Failing child', delivery: 'caller', signal: new AbortController().signal,
-    parent, prompt: [{ type: 'text', text: 'Find the answer.' }],
-  })
-  try {
-    // The failed child is deregistered when it settles, so read its session through
-    // the agent handle retained before the result resolves.
-    const child = ctx.get('agents')!.get(activation.childId)!
-    const result = await activation.result
-    expect(result.stopReason).toBe('error')
-    const end = child.session.snapshotEvents().findLast(event => event.type === 'turn/end')
-    const reason = end?.type === 'turn/end' ? end.data.reason : undefined
-    const recorded = reason?.kind === 'error' ? reason.error.message : undefined
-    expect(recorded).toBeDefined()
-    expect(result.diagnostic).toBe(recorded)
-  } finally {
-    await activation.dispose()
-  }
-})

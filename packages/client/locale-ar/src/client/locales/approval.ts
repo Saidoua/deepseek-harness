@@ -10,5 +10,6 @@ export const ar = {
   reject: 'رفض',
   allow: 'السماح',
   allowOnce: 'السماح مرة واحدة',
-  allowAlways: 'السماح دائمًا',
+  rememberChoice: 'تذكّر اختياري',
+  rememberChoiceForApp: 'تذكّر اختياري لهذا التطبيق',
 } satisfies Record<ApprovalKey, string>

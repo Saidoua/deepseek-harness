@@ -4,30 +4,15 @@ import type { JobKey } from '@deepseek-ai/dsh-client-ui-jobs/src/client/locales.
 /** Arabic dictionary, checked complete against the `job` key set. */
 export const ar = {
   'list.aria': 'المهام الخلفية',
-  'section.settledCount': 'منتهية: {count}',
-  'section.clear': 'مسح',
-  // Count-neutral: the runtime interpolates a Western digit without plural
-  // categories, so the more/fold keys read the same at every count.
-  'live.more': 'عرض {count} مهمة إضافية قيد التشغيل',
-  'live.foldName': '{label} (مهام خلفية قيد التشغيل)',
-  'settled.more': 'عرض {count} مهمة إضافية منتهية',
-  'settled.foldName': '{label} (مهام خلفية منتهية)',
-  'fold.less': 'عرض أقل',
-  'row.expandAria': 'عرض المخرجات المباشرة للمهمة {label}',
-  'row.collapseAria': 'إخفاء المخرجات المباشرة للمهمة {label}',
-  'kill.stop': 'إيقاف المهمة',
-  'kill.stopAria': 'إيقاف المهمة {label}',
-  'kill.confirm': 'انقر مجددًا للتأكيد',
-  'kill.confirmAction': 'تأكيد الإيقاف',
-  'kill.failed': 'فشل الإيقاف',
+  'hover.title.bash': 'مهمة Bash',
+  'hover.title.pwsh': 'مهمة PowerShell',
+  // {kind} is the shell's own kind identifier and renders verbatim.
+  'hover.title.other': 'مهمة {kind}',
   'status.running': 'قيد التشغيل',
   'status.stopping': 'جارٍ الإيقاف',
   'status.completed': 'مكتملة',
   'status.killed': 'ملغاة',
   'status.failed': 'فاشلة',
-  'duration.seconds': '{seconds} ث',
-  'duration.minutes': '{minutes} د {seconds} ث',
-  'duration.hours': '{hours} س {minutes} د',
   'output.gap': '… أُسقطت مخرجات سابقة …',
   // {error} carries the stream's own diagnostic and renders verbatim.
   'output.error': 'انقطع مجرى المخرجات المباشرة: {error}',

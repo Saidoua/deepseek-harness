@@ -71,7 +71,7 @@ export function deriveStandardPlus(source: string): string {
   let text = source
   for (const [anchor, replacement] of EDITS) {
     const count = text.split(anchor).length - 1
-    if (count !== 1) throw new Error(`gen-standard-plus: anchor found ${count} times, expected 1:\n${anchor}`)
+    if (count !== 1) throw /* plain-error: build-time generator invariant: an edit anchor must match exactly once. */ new Error(`gen-standard-plus: anchor found ${count} times, expected 1:\n${anchor}`)
     text = text.replace(anchor, replacement)
   }
   return text

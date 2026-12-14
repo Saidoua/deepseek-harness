@@ -37,6 +37,9 @@ export const ar = {
   readOnly: 'ملف الإعدادات للقراءة فقط في هذا النشر.',
   loadFailed: 'تعذّر تحميل دليل المزوّدين',
   conflict: 'غيّر شخص آخر هذه الإعدادات بينما كانت هذه البطاقة مفتوحة. أغلقها ثم أعد فتحها لتحرير القيم الحالية.',
+  modelsGuide: 'دليل إعداد النماذج',
+  // The guide is published per locale; the path segment stays the shipped default.
+  modelsGuideUrl: 'https://deepseek-harness.github.io/deepseek-harness/en/guide/providers',
   retry: 'إعادة المحاولة',
   keyInput: 'مفتاح الواجهة البرمجية',
   keyPlaceholder: 'أدخل مفتاح الواجهة البرمجية',

@@ -25,12 +25,12 @@ const testToolSignal = new AbortController().signal
 async function setup(config: sessionRules.Config = {}): Promise<Context> {
   const ctx = new Context()
   await ctx.plugin(MemorySessionDataService)
+  await ctx.plugin(SessionProjectionRegistry)
   await ctx.plugin(SystemPrompt)
   await ctx.plugin(ToolRuntime)
   await ctx.plugin(NativeToolRegistry)
   await ctx.plugin(CommandRuntime)
   await ctx.plugin(AgentRegistry)
-  await ctx.plugin(SessionProjectionRegistry)
   await ctx.plugin(sessionRules, config)
   // cordis 4.2 defers ctx.effect generators until a fiber starts; mounting a
   // no-op plugin that awaits a service starts one and flushes the queue.

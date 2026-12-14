@@ -36,4 +36,10 @@ export const ar = {
   'badge.sandbox': 'عزل',
   'badge.readOnlyHint': 'تُشغَّل الأوامر في عزل القراءة فقط الخاص بالوكيل، بما في ذلك الأوامر التي تكتبها هنا.',
   'badge.workspaceWriteHint': 'تُشغَّل الأوامر في عزل مساحة عمل الوكيل، بما في ذلك الأوامر التي تكتبها هنا.',
+  'handBack.action': 'إعادة الطرفية إلى الوكيل',
+  'handBack.hint': 'يستطيع الوكيل بعد الإعادة الكتابة في هذه الطرفية من جديد؛ وأي كتابة منك هنا تولّيك التحكم مرة أخرى.',
+  'handBack.confirmTitle': 'إعادة هذه الطرفية إلى الوكيل؟',
+  'handBack.confirmBody': 'قد يكون هناك برنامج قيد التشغيل في هذه الطرفية. بعد الإعادة، يُرسَل إدخال الوكيل مباشرةً إلى ذلك البرنامج.',
+  'handBack.cancel': 'إلغاء',
+  'handBack.close': 'إغلاق',
 } satisfies Record<keyof typeof terminalLocales.zh, string>

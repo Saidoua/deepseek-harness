@@ -73,7 +73,7 @@ export function resolveConfig(config: BasicCompactionConfig = {}): ResolvedConfi
     throw new Error('BasicCompactionConfig: auto must be a boolean')
   }
   if (config.spareSeedUserTurn !== undefined && typeof config.spareSeedUserTurn !== 'boolean') {
-    throw new Error('BasicCompactionConfig: spareSeedUserTurn must be a boolean')
+    throw /* plain-error: plugin load-time config validation matching sibling checks. */ new Error('BasicCompactionConfig: spareSeedUserTurn must be a boolean')
   }
 
   const headroomTokens = config.headroomTokens ?? 65_536

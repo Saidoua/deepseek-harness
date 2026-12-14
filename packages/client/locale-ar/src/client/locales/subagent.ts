@@ -4,15 +4,6 @@ import type { SubagentKey } from '@deepseek-ai/dsh-client-ui-subagent/src/client
 /** Arabic dictionary, checked complete against the `subagent` key set. */
 export const ar = {
   'section.title': 'الوكلاء الفرعيون',
-  'progress.completed': '{count} مكتمل',
-  'progress.active': '{count} قيد التشغيل',
-  'progress.inactive': '{count} لا يعمل',
-  'progress.external': '{count} مهمة خارجية',
-  // Count-neutral: the runtime interpolates a Western digit without plural
-  // categories, so the fold keys read the same at every count.
-  'list.more': 'عرض {count} وكيل فرعي إضافي',
-  'list.less': 'عرض أقل',
-  'list.foldName': '{label} (وكلاء فرعيون)',
   'duration.seconds': '{seconds} ث',
   'duration.minutes': '{minutes} د {seconds} ث',
   'duration.hours': '{hours} س {minutes} د {seconds} ث',
@@ -26,7 +17,8 @@ export const ar = {
   'tokens.thousand': '{value} ألف',
   'tokens.million': '{value} مليون',
   'tokens.total': '{value} رمز',
-  'hover.owner': 'المالك: {name}',
+  'hover.name': 'الاسم: {name}',
+  'hover.from': 'من: {path}',
   'loading.label': 'جارٍ تحميل الوكلاء الفرعيين…',
   'load.idle': 'لم تُحمَّل الوكلاء الفرعيون',
   'load.error': 'تعذّر تحميل الوكلاء الفرعيين',
@@ -48,6 +40,5 @@ export const ar = {
   'readonly.oneShot.body': 'لا تقبل المهام لمرة واحدة رسائل متابعة؛ راجع سجل التنفيذ الكامل هنا.',
   'open.sidebar': 'فتح {label} في الشريط الجانبي',
   'open.sidebar.aria': 'فتح {label} في الشريط الجانبي',
-  'open.floatWindow': 'فتح في لوحة عائمة',
   'sidebar.chat': 'المحادثة',
 } satisfies Record<SubagentKey, string>

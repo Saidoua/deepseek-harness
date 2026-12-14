@@ -4,8 +4,6 @@ import type { PluginManagerLocaleKey } from '@deepseek-ai/dsh-client-ui-plugin-m
 /** Arabic dictionary, checked complete against the `pluginManager` key set. */
 export const ar = {
   panel: 'الإضافات',
-  // The settings navigation entry shares the panel's own name.
-  settingsEntry: 'الإضافات',
   pluginReferenceSection: 'الإضافات',
   clientSyncing: 'جارٍ مزامنة إضافات هذه الصفحة…',
   clientSyncFailed: 'تعذّرت مزامنة بعض الإضافات على هذه الصفحة. حالة التفعيل لدى المضيف لم تتغيّر.',

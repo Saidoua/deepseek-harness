@@ -1,7 +1,7 @@
 {
   "name": "@deepseek-ai/dsh-extras-web",
   "description": "Optional Web bundle that adds the Standard + agent preset (pinned rules, typed working state, in-process search), skill usage stats, and the Arabic language",
-  "version": "0.2.3-alpha.4",
+  "version": "0.3.0-rc.1",
   "icon": "./icon.svg",
   "publishConfig": {
     "access": "public"
@@ -56,6 +56,7 @@
     "@deepseek-ai/dsh-tool-ask-user": "workspace:*",
     "@deepseek-ai/dsh-tool-bash": "workspace:*",
     "@deepseek-ai/dsh-tool-cordis": "workspace:*",
+    "@deepseek-ai/dsh-tool-document": "workspace:*",
     "@deepseek-ai/dsh-tool-fs": "workspace:*",
     "@deepseek-ai/dsh-tool-goal": "workspace:*",
     "@deepseek-ai/dsh-tool-jobs": "workspace:*",
@@ -71,8 +72,7 @@
     "@deepseek-ai/dsh-tool-workflow": "workspace:*",
     "@deepseek-ai/dsh-workflow-ptc": "workspace:*",
     "@deepseek-ai/schemastery": "workspace:~",
-    "@saidouahdachi/dsh-tool-fs-search-native": "0.1.1",
-    "@deepseek-ai/dsh-skill-office": "workspace:*"
+    "@saidouahdachi/dsh-tool-fs-search-native": "0.1.1"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "workspace:~"

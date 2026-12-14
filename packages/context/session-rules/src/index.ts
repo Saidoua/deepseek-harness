@@ -113,7 +113,7 @@ function rulesHistory(agent: Agent): { visibleDigest?: string; published: boolea
     // oxlint-disable-next-line typescript/no-deprecated -- Existing Session history read; migration deferred.
     const event = agent.session.eventAt(SessionSeq(index))
     if (event === undefined) {
-      throw new Error(`session rules cannot read seq ${String(index)} below the current Session length`)
+      throw /* plain-error: session log structural invariant: every seq below session.seq holds an event. */ new Error(`session rules cannot read seq ${String(index)} below the current Session length`)
     }
     if (event.type !== 'user/message' || event.data.source.kind !== 'session-rules') continue
     const rules = readSourceRules(event.data.source)

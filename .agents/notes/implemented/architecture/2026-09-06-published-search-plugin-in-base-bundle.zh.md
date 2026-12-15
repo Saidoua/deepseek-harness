@@ -26,7 +26,7 @@ Status: implemented
 
 `packages/fs/tool-fs-search` 重新与上游一致：`native.ts`、`optionalDependencies` 条目、`pnpm-workspace.yaml` 覆盖、通知生成器豁免以及按后端的测试接线均已移除，因此该包的上游合并不再需要调和任何本地分歧。
 
-base bundle 现在解析一个 `@deepseek-ai` 作用域之外的运行时依赖，因此安装已发布组合会访问公共 registry，且 `THIRD_PARTY_NOTICES.md` 会列出该插件。升级插件是对该条目固定版本的一次编辑，可在组合 diff 中审阅，而非一条永不进入已发布清单的工作区覆盖。[`apps/cli/composition.md`](../../../../apps/cli/composition.md) 与[已发布组合测试](../../../../apps/web/tests/shipped-composition.e2e.ts)写明该已发布包，因此重命名或撤回版本会在那里失败，而不是在用户启动时。
+base bundle 现在解析一个 `@deepseek-ai` 作用域之外的运行时依赖，因此安装已发布组合会访问公共 registry，且 `THIRD_PARTY_NOTICES.md` 会列出该插件。升级插件是对该条目固定版本的一次编辑，可在组合 diff 中审阅，而非一条永不进入已发布清单的工作区覆盖。组合 diff 按需渲染（`pnpm run gen-doc-graphs --print composition`；`apps/cli/composition.md` 已于 2026-12-15 随 upstream 退役），[已发布组合测试](../../../../apps/web/tests/shipped-composition.e2e.ts)写明该已发布包，因此重命名或撤回版本会在那里失败，而不是在用户启动时。
 
 工具名称、JSON schema、系统提示词指引、渲染文本与搜索卡片均未改变，因此没有会话事件、快照或 SDK 期望输出发生移动。没有预编译二进制的平台，以及 `DSH_NATIVE=0` 的部署，注册内置的以 spawn 为后端的工具——即未打补丁 profile 的行为。
 

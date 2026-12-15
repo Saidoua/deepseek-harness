@@ -12,8 +12,6 @@ import Include from '@deepseek-ai/cordis-plugin-include'
 import { type Session, SessionId } from '@deepseek-ai/dsh-session'
 import { createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
 import AgentRegistry from '@deepseek-ai/dsh-agent'
-import { AgentModel } from '@deepseek-ai/dsh-agent'
-import { unsupportedInbox } from '@deepseek-ai/dsh-agent-loop-testkit'
 import type { Agent } from '@deepseek-ai/dsh-agent'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
 import ToolRuntime from '@deepseek-ai/dsh-tools'
@@ -32,18 +30,16 @@ afterEach(async () => {
 })
 
 async function agent(ctx: Context): Promise<Agent> {
-  const scope = ctx.plugin(() => {})
-  const id = SessionId('rules-loader-agent')
-  const session: Session = await createUnpublishedSession(ctx, { id })
-  const value: Agent = {
-    id, options: {}, session, model: new AgentModel(() => ({ lastUsed: null, pending: null }), session, {}), inbox: unsupportedInbox(),
-    status: 'idle', ctx: scope.ctx,
-    followup: () => {}, steer: () => {}, inject: () => {}, send: () => {}, cancel() {},
-    runMaintenance: task => task(new AbortController().signal),
-    whenIdle: () => Promise.resolve(),
+  const session: Session = await createUnpublishedSession(ctx, { id: SessionId('rules-loader-agent') })
+  // The registry's factory owns real agents now; a loader-composition spec only
+  // needs the plain-agent shape commands accept (upstream command-compact).
+  const stub: Partial<Agent> & { reserveTurnAdmission: () => () => undefined } = {
+    session,
+    status: 'idle',
+    options: {},
+    reserveTurnAdmission: () => () => undefined,
   }
-  ctx.agents.register(value)
-  return value
+  return stub as Agent
 }
 
 /**

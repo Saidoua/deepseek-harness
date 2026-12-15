@@ -33,6 +33,7 @@ context 组提供不定义任何工具、为每次请求添加模型可见上下
 | [`tmux-context/`](tmux-context/README.zh.md) | agent 所在的 tmux 会话、窗口与窗格位置 | — |
 | [`harness-dev-context/`](harness-dev-context/README.zh.md) | 以运行时上下文给出 harness checkout 与 Web GUI URL，使系统提示词跨进程保持稳定 | — |
 | [`working-directory-context/`](working-directory-context/README.zh.md) | 在每次请求中以必需的运行时上下文给出会话的工作目录 | — |
+| [`session-rules/`](session-rules/README.zh.md) | Fork 按会话固定常立规则的插件：`/rule` 命令与 `rule_pin` 工具，每次压缩后重新发布 | 注册到 `ctx.commands`、`ctx.tools` 与 `ctx.sessionProjections` |
 
 -----
 

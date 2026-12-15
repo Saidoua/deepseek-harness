@@ -33,7 +33,7 @@ async function setDirection(page: Page, value: 'ltr' | 'rtl'): Promise<void> {
   await page.evaluate(([attribute, next]) => {
     if (next === 'rtl') document.documentElement.setAttribute(attribute, next)
     else document.documentElement.removeAttribute(attribute)
-  }, [DIRECTION_ATTRIBUTE, value])
+  }, [DIRECTION_ATTRIBUTE, value] as const)
 }
 
 /** Which edge of its block a paragraph's text sits against, from the rendered glyph box. */

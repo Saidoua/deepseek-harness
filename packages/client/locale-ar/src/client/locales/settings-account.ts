@@ -97,4 +97,10 @@ export const ar = {
   quotaDescription: 'لا يستطيع DeepSeek Harness بدء مهمة جديدة بهذا الحساب ما دام لا يوجد رصيد متاح. هل تريد شحن الرصيد؟ يمكنك أيضًا شحنه لاحقًا من «الإعدادات» ثم «الحساب».',
   quotaTopUp: 'شحن الرصيد',
   noResponse: 'حدث خطأ ما. يرجى التحقق من اتصالك بالشبكة والمحاولة مجددًا.',
+  greetingMorning: 'صباح الخير، دع الفضول يقود الطريق',
+  greetingCreateToday: 'ماذا تريد أن تنشئ اليوم؟',
+  greetingDeepDive: 'حان وقت الغوص في العمق',
+  greetingWelcomeBack: 'مرحبًا بعودتك، هل لديك فكرة جديدة؟',
+  greetingEvening: 'لنستكشف حدود الذكاء معًا',
+  greetingLateNight: 'ما الذي يشغل بالك الليلة؟',
 } satisfies Record<AccountKey, string>

@@ -69,7 +69,6 @@ import { ar as skill } from './locales/skill.ts'
 import { ar as slashMenu } from './locales/slash-menu.ts'
 import { ar as subagent } from './locales/subagent.ts'
 import { ar as trajectory } from './locales/trajectory.ts'
-import { ar as workflowRun } from './locales/workflow-run.ts'
 import { ar as workspace } from './locales/workspace.ts'
 import { installTextDirection } from './text-direction.ts'
 
@@ -134,7 +133,6 @@ const DICTIONARIES: Readonly<Record<string, Readonly<Record<string, string>>>> =
   'slash.menu': slashMenu,
   'subagent': subagent,
   'trajectory': trajectory,
-  'workflowRun': workflowRun,
   'workspace': workspace,
 })
 

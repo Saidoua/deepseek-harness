@@ -257,4 +257,7 @@ export const ar = {
   'card.open': 'فتح',
   'card.openLabel': 'فتح تفاصيل المهمة: {title}',
   'card.deleted': 'محذوفة',
+  'host.createTitle': "'مهمة أتمتة جديدة'",
+  'host.cancelCreate': "'إلغاء'",
+  'host.location': "'موضع التشغيل'",
 } satisfies Record<TaskManagerKey, string>

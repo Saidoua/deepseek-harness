@@ -1,5 +1,5 @@
 ---
-description: "Drop-in compaction-basic replacement: evicts the pairing-balanced middle without any summarizer call, keeping the seed turn and the retained tail verbatim."
+description: "Drop-in compaction-basic replacement: evicts the pairing-balanced middle without any summarizer call, keeping the seed turn verbatim and quoting the newest messages."
 kind: "package-reference"
 ---
 
@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-`dsh-compaction-prefix-slide` replaces LLM-summarizing compaction with pure eviction: the middle of the conversation is shadowed behind a fixed marker while the spared seed turn and the retained tail survive verbatim. Compaction becomes instant, deterministic, and free of model calls. The regime assumes durable facts live in replacing snapshots (working state, pinned rules, this checkpoint) rather than in scrolling prose.
+`dsh-compaction-prefix-slide` replaces LLM-summarizing compaction with pure eviction: the middle of the conversation is shadowed behind a fixed marker while the spared seed turn survives verbatim and the checkpoint quotes the newest messages as text. Compaction becomes instant, deterministic, and free of model calls. The regime assumes durable facts live in replacing snapshots (working state, pinned rules, this checkpoint) rather than in scrolling prose.
 
 ## Table of Contents
 
@@ -26,11 +26,11 @@ English | [中文](README.zh.md)
 <a id="use-this-package"></a>
 ## Use this package
 
-Mount it instead of `compaction-basic` by swapping that row's `name` in a later patch layer; thresholds, retention, retries, `/compact`, and the checkpoint bracket are inherited unchanged.
+Mount it instead of `compaction-basic` by swapping that row's `name` in a later patch layer; thresholds, retention, `/compact`, and the checkpoint bracket are inherited unchanged.
 
 ### Configuration
 
-Same configuration surface as `compaction-basic` (`thresholdRatio`, `retainRatio`/`retainTokens`, retries, model policies). The summarizer fields are unused.
+Same configuration surface as `compaction-basic` (`thresholdRatio`, `quoteRatio`/`quoteTokens`, `retainTail` with `retainRatio`/`retainTokens`, model policies). By default the newest messages are quoted inside the checkpoint; set `retainTail: true` to keep them after it as original messages. The summarizer fields are unused.
 
 -----
 
@@ -62,7 +62,7 @@ One subclass overriding the base engine's summarizer hook; the region selection,
 
 #### What the model sees
 
-The model sees one checkpoint message starting with the inline `[prefix slide]` marker and stating how many earlier messages were evicted without summarization and where durable facts live (the working state snapshot, pinned rules, and the checkpoint itself). The evicted prose is intentionally absent from the request.
+The model sees one checkpoint message starting with the inline `[prefix slide]` marker and stating how many earlier messages were evicted without summarization and where durable facts live (the working state snapshot, pinned rules, and the checkpoint itself), followed by the quoted newest messages unless `retainTail` keeps them as messages. The evicted prose is intentionally absent from the request.
 
 #### Token effect
 

@@ -6,6 +6,7 @@ export const ar = {
   panel: 'الإضافات',
   pluginReferenceSection: 'الإضافات',
   clientSyncFailed: 'تعذّرت مزامنة بعض الإضافات على هذه الصفحة. حالة التفعيل لدى المضيف لم تتغيّر.',
+  clientSyncSummary: 'لم تتم مزامنة بعض الإضافات',
   clientSyncRetry: 'إعادة محاولة هذه الصفحة',
   title: 'الإضافات',
   loading: 'جارٍ قراءة الإضافات…',
@@ -44,7 +45,6 @@ export const ar = {
   sourceTargetVersion: 'إصدار هذا النظام',
   update: 'تحديث',
   updateLabel: 'تحديث {name}',
-  reasonLabel: 'السبب',
   // {error} carries the Host's own diagnostic and renders verbatim.
   metadataError: 'خطأ في البيانات الوصفية للحزمة: {error}',
   versionTag: 'v{version}',
@@ -328,4 +328,14 @@ export const ar = {
   unifiedDisablePlugin: 'تعطيل',
   unifiedPreviewFor: 'معاينة {name}',
   unifiedPreviewMissing: 'المعاينة غير متاحة',
+  packageErrorVersion: 'هذه الإضافة غير متوافقة مع إصدار DSH الحالي',
+  packageErrorBundle: 'لا تعلن هذه الإضافة أي حزمة قابلة للإدارة، ولا يمكن استخدامها',
+  packageErrorRead: 'تعذّرت قراءة هذه الإضافة أو تحليلها',
+  packageErrorShow: 'عرض التفاصيل',
+  packageErrorHide: 'إخفاء التفاصيل',
+  // Joins a failure sentence to its details, so the trailing space is part of the text.
+  failureDetailsPrefix: '. ',
+  // {action} is a translated failure sentence and {reason} its translated cause.
+  failedWithReason: '{action}: {reason}',
+  toastSupportedPlatforms: 'تدعم هذه الإضافة {platforms} فقط.',
 } satisfies Record<PluginManagerLocaleKey, string>

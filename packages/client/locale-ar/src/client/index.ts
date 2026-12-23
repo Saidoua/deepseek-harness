@@ -20,6 +20,7 @@ import type { Context as ClientContext } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-client-locale/client'
 import { ar as approval } from './locales/approval.ts'
 import { ar as chat } from './locales/chat.ts'
+import { ar as codeViewer } from './locales/code-viewer.ts'
 import { ar as command } from './locales/command.ts'
 import { ar as common } from './locales/common.ts'
 import { ar as conversation } from './locales/conversation.ts'
@@ -84,6 +85,7 @@ export const AR = 'ar'
 const DICTIONARIES: Readonly<Record<string, Readonly<Record<string, string>>>> = Object.freeze({
   'approval': approval,
   'chat': chat,
+  'codeViewer': codeViewer,
   'command': command,
   'common': common,
   'conversation': conversation,

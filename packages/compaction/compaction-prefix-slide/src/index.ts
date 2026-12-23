@@ -40,7 +40,7 @@ export function prefixSlideMarker(evictedMessages: number): string {
 }
 
 /**
- * The inherited threshold, retention, pairing, seed-sparing, retry, and
+ * The inherited threshold, retention, pairing, seed-sparing, and
  * checkpoint-bracket machinery with the summarizer call replaced by the
  * fixed marker: compaction becomes instant, deterministic, and free.
  */

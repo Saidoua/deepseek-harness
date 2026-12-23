@@ -23,6 +23,7 @@ export const ar = {
   'host.targetNewOnceHelp': 'تُنشأ عند التشغيل الأول وتُستخدم باستمرار بعده',
   'host.targetNewHelp': 'تُنشأ محادثة منفصلة لكل تشغيل',
   'host.project': 'مساحة العمل المرتبطة',
+  'host.projectMissing': 'مساحة عمل محذوفة',
   'host.defaultProject': 'مساحة العمل الافتراضية',
   'host.ungrouped': 'بدون مجموعة',
   'host.interval': 'الفاصل',
@@ -257,7 +258,7 @@ export const ar = {
   'card.open': 'فتح',
   'card.openLabel': 'فتح تفاصيل المهمة: {title}',
   'card.deleted': 'محذوفة',
-  'host.createTitle': "'مهمة أتمتة جديدة'",
-  'host.cancelCreate': "'إلغاء'",
-  'host.location': "'موضع التشغيل'",
+  'host.createTitle': 'مهمة أتمتة جديدة',
+  'host.cancelCreate': 'إلغاء',
+  'host.location': 'موضع التشغيل',
 } satisfies Record<TaskManagerKey, string>

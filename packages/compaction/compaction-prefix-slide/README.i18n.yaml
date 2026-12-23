@@ -3,23 +3,23 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/compaction/compaction-prefix-slide/README.md
 /:
-  en: 65a183a73c181b1d
-  zh: 582d763b71cc5a18
+  en: 85964e2a21e818e2
+  zh: 458d31bf37d31744
 /deepseek-ai-dsh-compaction-prefix-slide:
   en: 42bc6aa4eae2756a
   zh: 2225ad2dc98641e0
 /deepseek-ai-dsh-compaction-prefix-slide/summary:
-  en: 02fa0488d2e82923
-  zh: 38d9e90ebce97880
+  en: aba301c9bd350c6d
+  zh: d48a5f721db27b3c
 /deepseek-ai-dsh-compaction-prefix-slide/table-of-contents:
   en: d152484eb41ac6b4
   zh: ffab54373e9e61f0
 /deepseek-ai-dsh-compaction-prefix-slide/use-this-package:
-  en: ef07117d1848e6c4
-  zh: e52afc29097a931f
+  en: f0c41021657b400b
+  zh: c86e8cf762d37bc6
 /deepseek-ai-dsh-compaction-prefix-slide/use-this-package/configuration:
-  en: db8ae16306d8de98
-  zh: 91ca131eee39f214
+  en: 8d89a6431967ea88
+  zh: 622be1b17715a3b7
 /deepseek-ai-dsh-compaction-prefix-slide/understand-the-implementation:
   en: 2697b190a6bb419b
   zh: 3057c92e6b05fc8e
@@ -36,8 +36,8 @@
   en: 3f6eef1436974838
   zh: 3f6eef1436974838
 /deepseek-ai-dsh-compaction-prefix-slide/model-experience/eviction-marker/what-the-model-sees:
-  en: 022bc0c7ca99dc49
-  zh: 948075b2597e2147
+  en: e66d29515140f966
+  zh: 786c76e35573f4cb
 /deepseek-ai-dsh-compaction-prefix-slide/model-experience/eviction-marker/token-effect:
   en: 393d3bf11310afe3
   zh: 6dc0b978a9c2ea11

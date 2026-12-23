@@ -384,6 +384,8 @@ export const ar = {
   'queue.editFailed': 'أخفق التحرير: ربما بدأ إرسال هذه الرسالة بالفعل.',
   'queue.removeFailed': 'أخفقت الإزالة: ربما بدأ إرسال هذه الرسالة بالفعل.',
   'queue.steerFailed': 'أخفق التوجيه. حاول مجددًا.',
+  'queue.resume': 'استئناف الطابور',
+  'queue.resumeFailed': 'أخفق استئناف الطابور. حاول مجددًا.',
   'terminal.signal': 'إشارة {signal}',
   'terminal.exitCode': 'رمز الخروج {code}',
   'terminal.running': 'قيد التشغيل',

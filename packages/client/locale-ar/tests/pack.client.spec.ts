@@ -93,6 +93,8 @@ describe('Arabic language pack', () => {
     expect(locale.bind('settings.webSearch')('title')).toBe('البحث في الويب')
     expect(locale.bind('sidebarExcel')('title')).toBe('جدول بيانات')
     expect(locale.bind('schedule.manager')('detail.label')).toBe('تفاصيل المهمة')
+    expect(locale.bind('schedule.manager')('host.cancelCreate')).toBe('إلغاء')
+    expect(locale.bind('codeViewer')('search')).toBe('بحث في الملف')
     expect(locale.bind('shortcuts')('title')).toBe('اختصارات لوحة المفاتيح')
     expect(locale.bind('shortcuts.layout')('toggle')).toBe('طي الشريط الجانبي الأيسر أو فتحه')
   })

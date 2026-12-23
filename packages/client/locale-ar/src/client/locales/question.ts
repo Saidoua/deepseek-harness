@@ -34,5 +34,5 @@ export const ar = {
   'reply.answerLabel': 'الإجابة: ',
   'reply.skipped': 'تم التخطي',
   'nav.close': 'إغلاق اللوحة — أعد فتحها من استدعاء الأداة',
-  'wait.rejectCountdown': "'الرفض بعد {seconds}ث'",
+  'wait.rejectCountdown': 'الرفض بعد {seconds}ث',
 } satisfies Record<QuestionKey, string>

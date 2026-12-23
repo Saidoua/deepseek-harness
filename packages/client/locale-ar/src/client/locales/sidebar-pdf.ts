@@ -14,11 +14,17 @@ export const ar = {
   // {page} is the page number and renders verbatim.
   pageImage: 'صفحة PDF رقم {page}',
   loading: 'جارٍ فتح ملف PDF…',
-  rendering: 'جارٍ رسم الصفحة…',
   // {message} carries the renderer's own diagnostic and renders verbatim.
   failed: 'تعذّر عرض ملف PDF: {message}',
   password: 'يتطلّب ملف PDF هذا كلمة مرور، ومعاينة الملفات المحمية غير مدعومة.',
   workerFailed: 'تعذّرت متابعة عملية عرض PDF؛ أعد المحاولة.',
   unsupported: 'تتطلّب معاينة PDF محتوى الملف كاملًا.',
   retry: 'إعادة المحاولة',
+  closeDetails: 'إغلاق تفاصيل الصفحات',
+  // {page} is the page number and renders verbatim.
+  pageFailed: 'تعذّر عرض صفحة PDF رقم {page}',
+  viewFailedPages: 'صفحات تعذّر عرضها: {count}. انقر للعرض.',
+  failedPagesTitle: 'صفحات تعذّر عرضها',
+  failedPagesDescription: 'تعذّر رسم هذه الصفحات. تبقى الصفحات الأخرى متاحة.',
+  failedPagesCount: 'الصفحات: {count}',
 } satisfies Record<PdfLocaleKey, string>

@@ -21,6 +21,9 @@
       "path": "../ui-chat/tsconfig.client.json"
     },
     {
+      "path": "../ui-code-viewer"
+    },
+    {
       "path": "../ui-commands"
     },
     {

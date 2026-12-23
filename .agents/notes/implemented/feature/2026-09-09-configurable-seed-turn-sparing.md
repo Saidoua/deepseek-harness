@@ -14,7 +14,7 @@ Automatic pressure compaction in `compaction-basic` keeps the first user turn on
 
 ## Alternatives considered
 
-**Relax sparing when the spared span is empty.** Falling back to condensing the seed whenever nothing else fits would make the product behavior depend on budget arithmetic that a reader cannot see in the log, and would silently discard the seed in exactly the small-window cases where it matters most. A setting states the intent per deployment.
+**Always keep the seed under pressure.** Rejected in 0.2.3-alpha.3: with nothing else to condense, automatic compaction declined at every step and the request stayed above its threshold. The pressure path therefore condenses the seed too when keeping it leaves no other answered history, or leaves the request at the threshold before the checkpoint is added. The second case matters since 0.4.0-alpha.1, where one pressure pass writes one checkpoint and does not try again.
 
 **Give the scenario more turns.** A longer authored fixture would leave a non-seed span, but the pressure would then come from text as well as images, weakening what the scenario proves.
 
@@ -26,4 +26,4 @@ Deployments keep the seed by default. A composition whose seed is the compactabl
 
 ## Testing
 
-`compaction-basic.spec.ts` covers `spareSeedUserTurn: false` condensing the seed under automatic pressure, the default sparing it, and load rejection of a non-boolean value. The `acp/image-compaction` replay records one compaction whose shadowed span begins at the seed. `verify-config-catalog` and the README table carry the field in both languages.
+`seed-sparing.spec.ts` covers `spareSeedUserTurn: false` condensing the seed under automatic pressure, the default sparing it, the fallback for a seed that fills the window, overflow recovery, and load rejection of a non-boolean value. The `acp/image-compaction` replay records one compaction whose shadowed span begins at the seed. `verify-config-catalog` and the README table carry the field in both languages.

@@ -65,7 +65,6 @@ export const ar = {
   'desktop.update.downloadNetworkFailed': 'تعذّر تنزيل التحديث. أعد المحاولة. انقطع الاتصال؛ تحقّق من الشبكة ثم أعد المحاولة.',
   'desktop.update.installNetworkFailed': 'تعذّر تثبيت التحديث. أعد المحاولة لاحقًا. انقطع الاتصال؛ تحقّق من الشبكة ثم أعد المحاولة.',
   'desktop.update.stopFailed': 'تعذّر إيقاف المهام بأمان. لم يُثبَّت التحديث. أعد المحاولة لاحقًا.',
-  'desktop.update.tasksChanged': 'بدأت مهام جديدة. راجع تأكيد التحديث مرة أخرى.',
   'desktop.update.tasksUnavailable': 'حالة المهام غير متاحة. أعد محاولة التحديث حين تصبح مساحة العمل جاهزة.',
   'desktop.update.fullscreenTimeout': 'تعذّر الخروج من ملء الشاشة. اخرج من ملء الشاشة ثم أعد محاولة التحديث.',
   'hostRelease.title': 'تغيّر إصدار الخدمة',

@@ -18,7 +18,7 @@
   config:
     thresholdRatio: 0.001
     headroomTokens: 256
-    retainTokens: 64
+    quoteTokens: 64
     maxTokens: 256
     # The fork's default spares the seed user turn; this fixture records upstream's span.
     spareSeedUserTurn: false

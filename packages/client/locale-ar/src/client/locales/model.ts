@@ -28,5 +28,5 @@ export const ar = {
   'search.placeholder': 'ابحث في النماذج…',
   'search.clear': 'مسح البحث',
   'search.empty': 'لا توجد نماذج مطابقة.',
-  'trigger.team': "'الفريق'",
+  'trigger.team': 'الفريق',
 } satisfies Record<ModelKey, string>

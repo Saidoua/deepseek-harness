@@ -40,7 +40,7 @@ export interface TaskStateSource {
   readonly state: TaskState
 }
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@deepseek-ai/dsh-llm/types' {
   interface MessageSourceMap {
     'task-state': TaskStateSource
   }

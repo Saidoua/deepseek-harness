@@ -30,7 +30,7 @@ Mount it instead of `compaction-basic` by swapping that row's `name` in a later 
 
 ### Configuration
 
-Same configuration surface as `compaction-basic` (`thresholdRatio`, `quoteRatio`/`quoteTokens`, `retainTail` with `retainRatio`/`retainTokens`, model policies). By default the newest messages are quoted inside the checkpoint; set `retainTail: true` to keep them after it as original messages. The summarizer fields are unused.
+Same configuration surface as `compaction-basic` (`thresholdRatio`, `quoteRatio`/`quoteTokens`, `retainTail` with `retainRatio`/`retainTokens`, model policies). By default the newest messages are quoted inside the checkpoint; set `retainTail: true` to keep them after it as original messages. The summarizer fields are unused, and the trigger needs to leave no room for a summary request, so small context windows are accepted.
 
 -----
 

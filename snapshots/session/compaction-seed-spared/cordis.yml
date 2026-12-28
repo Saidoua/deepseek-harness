@@ -1,0 +1,31 @@
+# The fork's default keeps the first user turn out of automatic condensation. The
+# second tool result takes the history past the 7,098-token trigger; the summary
+# covers the messages after the first user turn, which stays verbatim before the
+# checkpoint.
+
+- id: agent-instructions
+  disabled: true
+
+- id: llm-deepseek
+  config:
+    models:
+      - id: deepseek-v4-flash
+        contextWindow: 10098
+        maxTokens: 1000
+
+- id: compaction-basic
+  config:
+    thresholdRatio: 0.8
+    headroomTokens: 3000
+    quoteTokens: 20
+    maxTokens: 2700
+    minSummaryTokens: 2250
+
+- insert:
+    - id: compaction-working-directory
+      name: '../../../packages/test-support/session-snapshot/tests/fixtures/compaction-working-directory.ts'
+
+# Fixed-budget compaction scenario: keep the recorded tool set, whose token counts the thresholds were tuned to.
+- id: tool-fs
+  config:
+    applyPatch: false

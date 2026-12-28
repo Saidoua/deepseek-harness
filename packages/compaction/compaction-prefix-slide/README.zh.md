@@ -30,7 +30,7 @@ kind: "package-reference"
 
 ### 配置
 
-与 `compaction-basic` 相同的配置面（`thresholdRatio`、`quoteRatio`/`quoteTokens`、`retainTail` 及其 `retainRatio`/`retainTokens`、模型策略）。默认情况下，最新的消息以文本形式引用在检查点内；设置 `retainTail: true` 可将它们作为原始消息保留在检查点之后。summarizer 字段未被使用。
+与 `compaction-basic` 相同的配置面（`thresholdRatio`、`quoteRatio`/`quoteTokens`、`retainTail` 及其 `retainRatio`/`retainTokens`、模型策略）。默认情况下，最新的消息以文本形式引用在检查点内；设置 `retainTail: true` 可将它们作为原始消息保留在检查点之后。summarizer 字段未被使用，触发阈值也无需为摘要请求留出空间，因此接受较小的上下文窗口。
 
 -----
 

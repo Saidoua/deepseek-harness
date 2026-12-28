@@ -4,7 +4,7 @@ import { Context } from '@deepseek-ai/cordis'
 import { SessionId, type SessionEvent } from '@deepseek-ai/dsh-session'
 import type { Agent } from '@deepseek-ai/dsh-agent'
 import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { createTestAgent, mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
 import * as ToolState from '../src/index.ts'
 import { MockAdapter, textResponse, toolCallResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 
@@ -65,7 +65,7 @@ describe('state_write through the agent loop', () => {
       textResponse('State recorded.'),
     ])
     const ctx = await harness(adapter)
-    const agent = await ctx.agentLoop.create(SessionId('it-state'), { provider: 'mock', model: 'mock' })
+    const agent = await createTestAgent(ctx, SessionId('it-state'), { provider: 'mock', model: 'mock' })
 
     agent.followup(createUserMessage({ content: [{ type: 'text', text: 'start the migration' }], source: { kind: 'user' } }))
     await waitForIdle(ctx, agent)
@@ -93,7 +93,7 @@ describe('state_write through the agent loop', () => {
       textResponse('Done.'),
     ])
     const ctx = await harness(adapter)
-    const agent = await ctx.agentLoop.create(SessionId('it-state-replace'), { provider: 'mock', model: 'mock' })
+    const agent = await createTestAgent(ctx, SessionId('it-state-replace'), { provider: 'mock', model: 'mock' })
 
     agent.followup(createUserMessage({ content: [{ type: 'text', text: 'work the steps' }], source: { kind: 'user' } }))
     await waitForIdle(ctx, agent)
@@ -117,7 +117,7 @@ describe('state_write through the agent loop', () => {
       textResponse('Understood, retrying smaller.'),
     ])
     const ctx = await harness(adapter)
-    const agent = await ctx.agentLoop.create(SessionId('it-state-budget'), { provider: 'mock', model: 'mock' })
+    const agent = await createTestAgent(ctx, SessionId('it-state-budget'), { provider: 'mock', model: 'mock' })
 
     agent.followup(createUserMessage({ content: [{ type: 'text', text: 'record this' }], source: { kind: 'user' } }))
     await waitForIdle(ctx, agent)

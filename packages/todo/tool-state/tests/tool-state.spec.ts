@@ -14,7 +14,7 @@ import { type Session, SessionId, SessionLogOffset, type SessionEvent, type User
 
 import * as toolState from '../src/index.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@deepseek-ai/dsh-llm/types' {
   interface MessageSourceMap {
     'test-compaction': { kind: 'test-compaction' } & ContextFormed
   }

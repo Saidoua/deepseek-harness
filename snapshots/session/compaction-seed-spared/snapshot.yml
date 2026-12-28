@@ -1,0 +1,13 @@
+version: 1
+scenario: compaction-seed-spared
+profile: headless
+composition: compaction-seed-spared
+recording: authored
+platform: posix
+header:
+  class: compaction-seed-spared
+  pin: true
+  promptChanges: 1
+  systemPromptSource: compaction-recovery
+  toolSchemasSource: compaction-recovery
+  changes: 1

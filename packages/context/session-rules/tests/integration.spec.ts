@@ -5,7 +5,7 @@ import { SessionId, type SessionEvent } from '@deepseek-ai/dsh-session'
 import type { Agent } from '@deepseek-ai/dsh-agent'
 import CommandRuntime from '@deepseek-ai/dsh-commands'
 import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { createTestAgent, mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
 import * as SessionRules from '../src/index.ts'
 import { MockAdapter, textResponse, toolCallResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 
@@ -66,7 +66,7 @@ describe('rule_pin through the agent loop', () => {
       textResponse('Rule pinned.'),
     ])
     const ctx = await harness(adapter)
-    const agent = await ctx.agentLoop.create(SessionId('it-rules'), { provider: 'mock', model: 'mock' })
+    const agent = await createTestAgent(ctx, SessionId('it-rules'), { provider: 'mock', model: 'mock' })
 
     agent.followup(createUserMessage({ content: [{ type: 'text', text: 'noted, never push to main' }], source: { kind: 'user' } }))
     await waitForIdle(ctx, agent)
@@ -91,7 +91,7 @@ describe('rule_pin through the agent loop', () => {
       textResponse('Done.'),
     ])
     const ctx = await harness(adapter)
-    const agent = await ctx.agentLoop.create(SessionId('it-rules-two'), { provider: 'mock', model: 'mock' })
+    const agent = await createTestAgent(ctx, SessionId('it-rules-two'), { provider: 'mock', model: 'mock' })
     agent.session.append('rule/pin', { text: 'user rule', origin: 'user' })
 
     agent.followup(createUserMessage({ content: [{ type: 'text', text: 'add your own rule' }], source: { kind: 'user' } }))

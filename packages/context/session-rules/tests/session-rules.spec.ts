@@ -14,7 +14,7 @@ import { unsupportedInbox } from '@deepseek-ai/dsh-agent-loop-testkit'
 
 import * as sessionRules from '../src/index.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@deepseek-ai/dsh-llm/types' {
   interface MessageSourceMap {
     'test-compaction': { kind: 'test-compaction' } & ContextFormed
   }

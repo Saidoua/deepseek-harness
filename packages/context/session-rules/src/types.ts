@@ -27,7 +27,7 @@ export interface SessionRulesSource {
   readonly rules: readonly string[]
 }
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@deepseek-ai/dsh-llm/types' {
   interface MessageSourceMap {
     'session-rules': SessionRulesSource
   }

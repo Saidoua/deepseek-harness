@@ -173,6 +173,7 @@ export const ar = {
   'details.subtoolCalls': 'استدعاءات الأدوات الفرعية',
   'details.error': 'خطأ',
   'details.failure.auth': 'مفتاح الواجهة البرمجية غير صالح',
+  'details.failure.accountTokenInvalid': 'انتهت صلاحية تسجيل دخولك إلى DeepSeek',
   'details.retry': 'إعادة المحاولة',
   'details.lastAttemptError': 'خطأ المحاولة الأخيرة',
   'details.retryDelay': 'مهلة إعادة المحاولة',

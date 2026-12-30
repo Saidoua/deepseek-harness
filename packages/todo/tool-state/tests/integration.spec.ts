@@ -19,8 +19,8 @@ import { MockAdapter, textResponse, toolCallResponse } from '../../../core/agent
 async function harness(adapter: MockAdapter): Promise<Context> {
   const ctx = new Context()
   await mountAgentLoopTestDependencies(ctx)
-  await ctx.plugin(AgentLoop, {})
-  await ctx.plugin(ToolState)
+  await ctx.use(AgentLoop, {})
+  await ctx.use(ToolState)
   ctx.llm.registerAdapter(['mock'], adapter)
   return ctx
 }

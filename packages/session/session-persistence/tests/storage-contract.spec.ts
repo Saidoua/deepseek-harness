@@ -162,7 +162,7 @@ describe('validateStoredEvents', () => {
 
   it('accepts a log whose unknown event was appended as a plugin record', async () => {
     const ctx = new Context()
-    await ctx.plugin(MemorySessionDataService)
+    await ctx.use(MemorySessionDataService)
     // The writer half of the same contract: `appendPluginRecord` declaration-merges
     // the plugin's own record type and marks the event ignorable. A raw append of
     // an unknown type carries no marker, and the whole log is then refused — which
@@ -409,7 +409,7 @@ describe('session-persistence/flush coalescing', () => {
       ctx.on('session-persistence/flush', (ids) => { batches.push(ids) })
       ctx.on('session-persistence/flush', () => { throw new Error('sync observer failure') })
       let probe!: ProbePersistence
-      const fiber = await ctx.plugin({
+      const fiber = await ctx.use({
         name: 'probe-persistence',
         apply(inner: Context) { probe = new ProbePersistence(inner) },
       })
@@ -448,7 +448,7 @@ describe('session-persistence/flush coalescing', () => {
     ctx.on('session-persistence/flush', () => Promise.reject(new Error('async observer failure')))
     ctx.on('session-persistence/flush', (ids) => { batches.push(ids) })
     let probe!: ProbePersistence
-    const fiber = await ctx.plugin({ name: 'probe-persistence', apply(inner: Context) { probe = new ProbePersistence(inner) } })
+    const fiber = await ctx.use({ name: 'probe-persistence', apply(inner: Context) { probe = new ProbePersistence(inner) } })
     probe.notify('a')
     probe.drainFlushed()
     expect(batches).toEqual([['a']])
@@ -465,7 +465,7 @@ describe('session-persistence/flush coalescing', () => {
     try {
       const ctx = new Context()
       let probe!: ProbePersistence
-      const fiber = await ctx.plugin({ name: 'probe-persistence', apply(inner: Context) { probe = new ProbePersistence(inner, false) } })
+      const fiber = await ctx.use({ name: 'probe-persistence', apply(inner: Context) { probe = new ProbePersistence(inner, false) } })
       // A backend without a location shares no derived cache identity.
       expect(probe.persistenceId).toBeUndefined()
       probe.notify('a')

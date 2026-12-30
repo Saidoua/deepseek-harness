@@ -29,7 +29,7 @@ async function bench() {
   const ctx = new Context()
   const locale = new LocaleRuntime(ctx)
   ctx.provide('locale', locale)
-  const fiber = ctx.plugin({ inject: [...inject], apply })
+  const fiber = ctx.use({ inject: [...inject], apply })
   fibers.push(fiber)
   await fiber.await()
   return { locale, fiber }

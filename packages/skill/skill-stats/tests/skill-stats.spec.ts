@@ -14,9 +14,9 @@ const APPEND = { surfaceOp: 'append' } as const
 // so a session created through another data service reads as unregistered.
 async function setup(): Promise<Context> {
   const ctx = new Context()
-  await ctx.plugin(MemorySessionDataService)
-  await ctx.plugin(SessionProjectionRegistry)
-  await ctx.plugin(skillStats)
+  await ctx.use(MemorySessionDataService)
+  await ctx.use(SessionProjectionRegistry)
+  await ctx.use(skillStats)
   return ctx
 }
 

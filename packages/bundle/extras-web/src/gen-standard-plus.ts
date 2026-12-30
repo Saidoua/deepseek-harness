@@ -25,7 +25,7 @@ const EDITS: ReadonlyArray<readonly [anchor: string, replacement: string]> = [
   ],
   ['    - id: preset-standard\n', '    - id: preset-standard-plus\n'],
   [
-    '        id: standard\n        order: 1\n',
+    '        id: standard\n        order: 3\n        availability: legacy\n',
     '        id: standard-plus\n'
       + '        name: Standard +\n'
       + '        description: Standard, plus pinned rules, typed working state, and in-process search.\n'

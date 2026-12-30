@@ -25,7 +25,7 @@ This optional bundle carries the fork's plugins into the Web composition without
 <a id="use-this-package"></a>
 ## Use this package
 
-Open Plugins in the Web sidebar and enable Standard +. New sessions then use the `Standard +` preset, which is the shipped `standard` preset with the in-process search backend for `glob` and `grep`, pinned standing rules (`/rule` and `rule_pin`), and typed working state (`state_write`). The language menu offers Arabic, and skill usage is projected per session. Sessions already running keep their preset; the preset picker still lists `standard`, `ptc`, `minimal`, and `cordis`. Disabling the bundle restores the shipped composition.
+Open Plugins in the Web sidebar and enable Standard +. New sessions then use the `Standard +` preset, which is the shipped `standard` preset with the in-process search backend for `glob` and `grep`, pinned standing rules (`/rule` and `rule_pin`), and typed working state (`state_write`). The language menu offers Arabic, and skill usage is projected per session. Sessions already running keep their preset; the preset picker still lists `ptc`, plus `chat` and `standard` when they are enabled in Settings → Session modes. Disabling the bundle restores the shipped composition.
 
 -----
 
@@ -83,7 +83,7 @@ The tool schemas are part of the request prefix from the session's first request
 <a id="known-limitations-and-deferred-work"></a>
 
 - `Standard +` copies `standard`. An upstream change to `standard` is picked up only when the preset is regenerated; the bundle test fails until then.
-- The `ptc`, `minimal`, and `cordis` presets do not carry the fork's tools.
+- The `ptc`, `chat`, and `minimal` presets do not carry the fork's tools.
 
 -----
 

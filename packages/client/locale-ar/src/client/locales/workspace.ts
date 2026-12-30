@@ -159,4 +159,8 @@ export const ar = {
   'project.error.foldersInvalid': 'أحد المجلدات في القائمة مفقود أو ليس مجلدًا. أزله ثم حاول مجددًا.',
   'project.error.gone': 'لم تعد مساحة العمل هذه موجودة.',
   'project.error.saveFailed': 'تعذّر حفظ مساحة العمل. حاول مجددًا.',
+  'installationDirectory.title': 'يُستحسن اختيار موقع آخر لمساحة العمل هذه',
+  'installationDirectory.folderTitle': 'يُستحسن اختيار مجلد في موقع آخر',
+  'installationDirectory.body': 'يقع المجلد المختار داخل مجلد تثبيت DSH. يستبدل تحديث DSH مجلد التثبيت بأكمله، فقد تُفقد الملفات المحفوظة هنا.',
+  'installationDirectory.proceed': 'إضافة على أي حال',
 } satisfies Record<WorkspaceKey, string>

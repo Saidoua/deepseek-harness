@@ -21,9 +21,9 @@ async function harness(adapter: MockAdapter): Promise<Context> {
   await mountAgentLoopTestDependencies(ctx)
   // The plugin injects `commands` (the /rule registration); without the
   // runtime mounted the plugin stays PENDING and no tool ever registers.
-  await ctx.plugin(CommandRuntime)
-  await ctx.plugin(AgentLoop, {})
-  await ctx.plugin(SessionRules)
+  await ctx.use(CommandRuntime)
+  await ctx.use(AgentLoop, {})
+  await ctx.use(SessionRules)
   ctx.llm.registerAdapter(['mock'], adapter)
   return ctx
 }

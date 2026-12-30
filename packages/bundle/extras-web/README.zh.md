@@ -25,7 +25,7 @@ kind: "package-bundle"
 <a id="use-this-package"></a>
 ## 使用此包
 
-打开 Web 侧栏的插件管理页并启用 Standard +。此后新会话使用 `Standard +` 预设，即随包的 `standard` 预设，另加用于 `glob` 与 `grep` 的进程内搜索后端、固定的常设规则（`/rule` 与 `rule_pin`）以及类型化工作状态（`state_write`）。语言菜单提供阿拉伯语，技能使用情况按会话投影。已在运行的会话保留其预设；预设选择器仍列出 `standard`、`ptc`、`minimal` 与 `cordis`。禁用此 Bundle 会恢复随包组合。
+打开 Web 侧栏的插件管理页并启用 Standard +。此后新会话使用 `Standard +` 预设，即随包的 `standard` 预设，另加用于 `glob` 与 `grep` 的进程内搜索后端、固定的常设规则（`/rule` 与 `rule_pin`）以及类型化工作状态（`state_write`）。语言菜单提供阿拉伯语，技能使用情况按会话投影。已在运行的会话保留其预设；预设选择器仍列出 `ptc`；在“设置 → 会话模式”中启用后，还会列出 `chat` 与 `standard`。禁用此 Bundle 会恢复随包组合。
 
 -----
 
@@ -83,7 +83,7 @@ kind: "package-bundle"
 <a id="known-limitations-and-deferred-work"></a>
 
 - `Standard +` 复制自 `standard`。上游对 `standard` 的修改只有在重新生成预设后才会带入；在此之前 Bundle 测试会失败。
-- `ptc`、`minimal` 与 `cordis` 预设不含本 fork 的工具。
+- `ptc`、`chat` 与 `minimal` 预设不含本 fork 的工具。
 
 -----
 

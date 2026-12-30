@@ -64,9 +64,9 @@ async function boot(configLines: readonly string[]): Promise<Context> {
 
   const ctx = new Context()
   context = ctx
-  await ctx.plugin(MemorySessionDataService)
+  await ctx.use(MemorySessionDataService)
   ctx.baseUrl = pathToFileURL(root).href + '/'
-  await ctx.plugin(Loader)
+  await ctx.use(Loader)
   ctx.loader.builtins.include = Include
   const modules = new Map<string, unknown>([
     ['@deepseek-ai/dsh-agent', AgentRegistry],

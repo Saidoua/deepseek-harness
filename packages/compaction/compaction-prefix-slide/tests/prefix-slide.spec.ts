@@ -34,7 +34,7 @@ class ContextAdapter extends LlmAdapter {
 
 async function createContext(contextWindow = 4_000): Promise<Context> {
   const ctx = new Context()
-  await ctx.plugin(MemorySessionDataService)
+  await ctx.use(MemorySessionDataService)
   void new LlmRuntime(ctx)
   void new SessionStore(ctx)
   new SessionProjectionRegistry(ctx)

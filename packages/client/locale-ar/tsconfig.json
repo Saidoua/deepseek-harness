@@ -129,7 +129,7 @@
       "path": "../ui-workspace/tsconfig.client.json"
     },
     {
-      "path": "../ui-agent-preset"
+      "path": "../ui-agent-preset/tsconfig.client.json"
     },
     {
       "path": "../../extensions/ui-cordis"

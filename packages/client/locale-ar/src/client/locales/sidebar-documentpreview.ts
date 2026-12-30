@@ -15,7 +15,6 @@ export const ar = {
   'wrap.disable': 'تعطيل التفاف الأسطر',
   'wrap.aria': 'التفاف الأسطر',
   openWith: 'الفتح بواسطة',
-  'viewer.text': 'نص عادي',
   resourceUnavailable: 'خدمة موارد الملفات غير متاحة.',
   // {name} is the renderer's own name and renders verbatim.
   rendererUnavailable: 'معاينة {name} غير متاحة.',

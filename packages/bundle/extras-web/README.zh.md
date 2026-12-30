@@ -25,7 +25,7 @@ kind: "package-bundle"
 <a id="use-this-package"></a>
 ## 使用此包
 
-打开 Web 侧栏的插件管理页并启用 Standard +。此后新会话使用 `Standard +` 预设，即随包的 `standard` 预设，另加用于 `glob` 与 `grep` 的进程内搜索后端、固定的常设规则（`/rule` 与 `rule_pin`）以及类型化工作状态（`state_write`）。语言菜单提供阿拉伯语，技能使用情况按会话投影。已在运行的会话保留其预设；预设选择器仍列出 `ptc`；在“设置 → 会话模式”中启用后，还会列出 `chat` 与 `standard`。禁用此 Bundle 会恢复随包组合。
+打开 Web 侧栏的插件管理页并启用 Standard +。此后新会话使用 `Standard +` 预设，即随包的智能体模式预设（`ptc`），另加用于 `glob` 与 `grep` 的进程内搜索后端、固定的常设规则（`/rule` 与 `rule_pin`）以及类型化工作状态（`state_write`）。语言菜单提供阿拉伯语，技能使用情况按会话投影。已在运行的会话保留其预设；预设选择器仍列出 `ptc`；在“设置 → 会话模式”中启用后，还会列出 `chat` 与 `standard`。禁用此 Bundle 会恢复随包组合。
 
 -----
 
@@ -35,7 +35,7 @@ kind: "package-bundle"
 <details>
 <summary>维护者细节——点击展开</summary>
 
-补丁既不能更改条目的包，也不能深入预设的 `config.plugins`，因此本 fork 的智能体条目以完整预设交付，而不是修改随包预设。`presets/standard-plus.patch.yml` 由 `src/gen-standard-plus.ts` 从 `packages/bundle/web-app/presets/standard.patch.yml` 生成，其每处修改替换一个必须恰好出现一次的锚点；当提交的文件与推导结果不同时，`tests/patch.spec.ts` 会失败，因此上游对 `standard` 的修改会在下一次测试运行时暴露。用 `pnpm exec tsx packages/bundle/extras-web/src/gen-standard-plus.ts` 重新生成。
+补丁既不能更改条目的包，也不能深入预设的 `config.plugins`，因此本 fork 的智能体条目以完整预设交付，而不是修改随包预设。`presets/standard-plus.patch.yml` 由 `src/gen-standard-plus.ts` 从 `packages/bundle/web-app/presets/ptc.patch.yml` 生成，其每处修改替换一个必须恰好出现一次的锚点；当提交的文件与推导结果不同时，`tests/patch.spec.ts` 会失败，因此上游对 `ptc` 的修改会在下一次测试运行时暴露。用 `pnpm exec tsx packages/bundle/extras-web/src/gen-standard-plus.ts` 重新生成。
 
 `packages/boot/app-boot/src/profile.ts` 中的 `OPTIONAL_BUNDLES` 列出此包，且 `apps/cli` 依赖它，因此插件管理器以禁用状态提供它。选中后，此 Bundle 追加在 `dsh.profile.bundles` 中的 `dsh-web-app` 之后。此包仅含配置、不拥有可变运行时状态，因此不发布运行时不变量配套。
 
@@ -43,7 +43,7 @@ kind: "package-bundle"
 |---|---|
 | [`cordis.patch.yml`](cordis.patch.yml) | 插入 `skill-stats` 与 `locale-ar`；将预设注册表默认值设为 `standard-plus` |
 | [`presets/standard-plus.patch.yml`](presets/standard-plus.patch.yml) | 生成的 `Standard +` 预设 |
-| [`src/gen-standard-plus.ts`](src/gen-standard-plus.ts) | 从随包 `standard` 预设推导该预设 |
+| [`src/gen-standard-plus.ts`](src/gen-standard-plus.ts) | 从随包 `ptc` 预设推导该预设 |
 | [`package.json`](package.json) | 条目所引用的每个包，作为依赖 |
 | [`locale/en.json`](locale/en.json)、[`locale/zh.json`](locale/zh.json) | 插件管理页的标题与说明 |
 | [`icon.svg`](icon.svg) | 插件管理页图标 |
@@ -68,22 +68,23 @@ kind: "package-bundle"
 
 #### 模型看到什么
 
-使用 `Standard +` 的会话获得 `standard` 的工具目录，另加 `rule_pin` 与 `state_write`；`glob` 与 `grep` 的模式不变。固定规则以一条 `<pinned_rules>` 消息到达模型，每次压缩后重新发布；工作状态以一条可替换的 `<task_state>` 消息到达。
+使用 `Standard +` 的会话获得 `ptc` 的工具目录：模型调用 `run_code`，其生成的 SDK 还声明 `tools.rule_pin` 与 `tools.state_write`；`tools.glob` 与 `tools.grep` 的签名不变。固定规则以一条 `<pinned_rules>` 消息到达模型，每次压缩后重新发布；工作状态以一条可替换的 `<task_state>` 消息到达。
 
 #### Token 影响
 
-`Standard +` 会话的每个请求增加两个工具模式。每条固定规则与每个状态键将其文本加入重新发布的消息，受 `maxRules`/`maxRuleChars` 与 `maxKeys`/`maxStateChars` 限制。
+`Standard +` 会话的每个请求增加两个 SDK 声明。每条固定规则与每个状态键将其文本加入重新发布的消息，受 `maxRules`/`maxRuleChars` 与 `maxKeys`/`maxStateChars` 限制。
 
 #### KV Cache 影响
 
-工具模式从会话第一个请求起就属于请求前缀。重新发布的 `<pinned_rules>` 或 `<task_state>` 消息出现在压缩之后，而压缩已经重写了前缀。
+SDK 声明从会话第一个请求起就属于请求前缀。重新发布的 `<pinned_rules>` 或 `<task_state>` 消息出现在压缩之后，而压缩已经重写了前缀。
 
 ## 已知限制与后续工作
 
 <a id="known-limitations-and-deferred-work"></a>
 
-- `Standard +` 复制自 `standard`。上游对 `standard` 的修改只有在重新生成预设后才会带入；在此之前 Bundle 测试会失败。
-- `ptc`、`chat` 与 `minimal` 预设不含本 fork 的工具。
+- `Standard +` 复制自 `ptc`。上游对 `ptc` 的修改只有在重新生成预设后才会带入；在此之前 Bundle 测试会失败。
+- `ptc`、`standard`、`chat` 与 `minimal` 预设不含本 fork 的工具。
+- 预设 id 仍为 `standard-plus`，尽管其基础是智能体模式；这样已保存的默认值和已记录的会话仍可解析。更改之前记录的会话继续时，会通过 `run_code` 调用工具。
 
 -----
 

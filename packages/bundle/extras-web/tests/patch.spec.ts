@@ -43,10 +43,10 @@ describe('Web extras bundle', () => {
     ])
   })
 
-  it('keeps Standard + derived from the shipped standard preset', () => {
+  it('keeps Standard + derived from the shipped Agent Mode preset', () => {
     // A stale copy fails here; regenerate with src/gen-standard-plus.ts.
-    const standard = readFileSync(resolve(root, '../web-app/presets/standard.patch.yml'), 'utf8')
-    expect(read('presets/standard-plus.patch.yml')).toBe(deriveStandardPlus(standard))
+    const agentMode = readFileSync(resolve(root, '../web-app/presets/ptc.patch.yml'), 'utf8')
+    expect(read('presets/standard-plus.patch.yml')).toBe(deriveStandardPlus(agentMode))
   })
 
   it('depends on every package its rows name', () => {

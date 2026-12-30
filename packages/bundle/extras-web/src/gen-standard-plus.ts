@@ -1,5 +1,5 @@
 /**
- * Derives `presets/standard-plus.patch.yml` from the Web bundle's standard preset.
+ * Derives `presets/standard-plus.patch.yml` from the Web bundle's Agent Mode preset (`ptc`).
  *
  * Each edit replaces one anchor that must occur exactly once, so a reshaped
  * upstream preset fails here instead of producing a silently different copy.
@@ -10,25 +10,25 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
-const SOURCE = fileURLToPath(new URL('../../web-app/presets/standard.patch.yml', import.meta.url))
+const SOURCE = fileURLToPath(new URL('../../web-app/presets/ptc.patch.yml', import.meta.url))
 const TARGET = fileURLToPath(new URL('../presets/standard-plus.patch.yml', import.meta.url))
 
 const EDITS: ReadonlyArray<readonly [anchor: string, replacement: string]> = [
   [
-    '# Agent preset standard: one `@deepseek-ai/dsh-agent-preset` declaration inserted\n'
+    '# Agent preset ptc: one `@deepseek-ai/dsh-agent-preset` declaration inserted\n'
       + '# after the web patch. Edits saved from the Web editor override this row\'s\n'
       + '# `config.plugins` by id from the profile patch.\n',
-    '# Generated from packages/bundle/web-app/presets/standard.patch.yml by\n'
+    '# Generated from packages/bundle/web-app/presets/ptc.patch.yml by\n'
       + '# src/gen-standard-plus.ts; do not edit. Agent preset standard-plus: the\n'
-      + '# standard preset with pinned rules, typed working state, and the in-process\n'
+      + '# Agent Mode preset with pinned rules, typed working state, and the in-process\n'
       + '# search backend.\n',
   ],
-  ['    - id: preset-standard\n', '    - id: preset-standard-plus\n'],
+  ['    - id: preset-ptc\n', '    - id: preset-standard-plus\n'],
   [
-    '        id: standard\n        order: 3\n        availability: legacy\n',
+    '        id: ptc\n        order: 1\n',
     '        id: standard-plus\n'
       + '        name: Standard +\n'
-      + '        description: Standard, plus pinned rules, typed working state, and in-process search.\n'
+      + '        description: Agent Mode, plus pinned rules, typed working state, and in-process search.\n'
       + '        order: 0\n',
   ],
   [
@@ -63,8 +63,8 @@ const EDITS: ReadonlyArray<readonly [anchor: string, replacement: string]> = [
 ]
 
 /**
- * Apply every edit to the standard preset text.
- * @param source - the standard preset file's text.
+ * Apply every edit to the Agent Mode preset text.
+ * @param source - the Agent Mode preset file's text.
  * @returns the standard-plus preset file's text.
  */
 export function deriveStandardPlus(source: string): string {

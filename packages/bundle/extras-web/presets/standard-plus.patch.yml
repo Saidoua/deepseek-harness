@@ -1,6 +1,6 @@
-# Generated from packages/bundle/web-app/presets/standard.patch.yml by
+# Generated from packages/bundle/web-app/presets/ptc.patch.yml by
 # src/gen-standard-plus.ts; do not edit. Agent preset standard-plus: the
-# standard preset with pinned rules, typed working state, and the in-process
+# Agent Mode preset with pinned rules, typed working state, and the in-process
 # search backend.
 - insert:
     - id: preset-standard-plus
@@ -8,7 +8,7 @@
       config:
         id: standard-plus
         name: Standard +
-        description: Standard, plus pinned rules, typed working state, and in-process search.
+        description: Agent Mode, plus pinned rules, typed working state, and in-process search.
         order: 0
         plugins:
           - id: persona
@@ -41,7 +41,7 @@
           - id: tool-cua
             name: '@deepseek-ai/dsh-tool-cua'
             config:
-              exposedTool: cua_run_code
+              exposedTool: cua
           - id: tool-schedule
             name: '@deepseek-ai/dsh-tool-schedule'
           - id: skill-filesystem
@@ -130,6 +130,8 @@
             config:
               fetch: true
               searchTimeoutMs: 60000
+          - id: tool-registry-ptc
+            name: '@deepseek-ai/dsh-tool-registry-ptc'
           - id: tool-cordis
             name: '@deepseek-ai/dsh-tool-cordis'
           - id: present
@@ -141,4 +143,4 @@
             disabled: !!js "!ctx.get('profileContext')"
           - id: tool-plugin-market
             name: '@deepseek-ai/dsh-plugin-market/tools'
-            disabled: true
+            disabled: !!js "!ctx.get('profileContext')"
